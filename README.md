@@ -11,6 +11,11 @@
 <p align="center">
   <a href="https://github.com/diegoazh/gmap-vue/actions/workflows/ci.yml"><img src="https://github.com/diegoazh/gmap-vue/actions/workflows/ci.yml/badge.svg" alt="CI workflow status" /></a>
   <a href="https://github.com/diegoazh/gmap-vue/actions?query=workflow%3Adocumentation"><img src="https://github.com/diegoazh/gmap-vue/workflows/documentation/badge.svg" alt="Documentation workflow status" /></a>
+  <br />
+  <a href="https://www.npmjs.com/package/@gmap-vue/v3"><img src="https://img.shields.io/npm/v/%40gmap-vue%2Fv3?label=%40gmap-vue%2Fv3" alt="npm version of @gmap-vue/v3" /></a>
+  <a href="https://www.npmjs.com/package/@gmap-vue/v3"><img src="https://img.shields.io/npm/dy/%40gmap-vue%2Fv3?label=Vue%203%20downloads" alt="Vue 3 package npm downloads per year" /></a>
+  <a href="https://www.npmjs.com/package/gmap-vue"><img src="https://img.shields.io/npm/dy/gmap-vue?label=Vue%202%20downloads" alt="Vue 2 package npm downloads per year" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" /></a>
 </p>
 
 ## Overview
@@ -21,7 +26,7 @@ GmapVue is a pnpm monorepo that provides Vue wrappers for the Google Maps JavaSc
 - **Vue 2 package:** `gmap-vue`, frozen and no longer actively maintained. Existing Vue 2 apps can keep using it, but migration to Vue 3 is recommended.
 - **Documentation:** Docusaurus site published at <https://diegoazh.github.io/gmap-vue/>.
 
-The project is a maintained fork of `vue2-google-maps`, updated to support modern Vue, typed package entrypoints, and component-level access to Google Maps instances.
+The project is a maintained fork of `vue2-google-maps`, updated to support modern Vue, typed package entrypoints, and component-level access to Google Maps instances. Together, the two npm packages have about 1 million downloads a year.
 
 ## Documentation
 
@@ -129,4 +134,6 @@ Contributions are welcome. Before opening a PR:
 
 ## License
 
-MIT. See package-level license files where applicable.
+Released under the [MIT License](LICENSE).
+
+GmapVue is a fork of [`vue2-google-maps`](https://github.com/xkjyeah/vue-google-maps), created by Daniel Sim and Guillaume Leclerc. Thanks to them and to all the original contributors.
