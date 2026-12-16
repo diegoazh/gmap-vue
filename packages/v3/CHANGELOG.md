@@ -1,3 +1,10 @@
+# [2.4.0](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.3.1...gmv3_v2.4.0) (2026-12-16)
+
+
+### Features
+
+* **v3:** add gmv-place-autocomplete component ([#411](https://github.com/diegoazh/gmap-vue/issues/411)) ([03400d2](https://github.com/diegoazh/gmap-vue/commit/03400d286afb029d0732a61194aaec90f48b7cad)), closes [#407](https://github.com/diegoazh/gmap-vue/issues/407)
+
 ## [2.3.1](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.3.0...gmv3_v2.3.1) (2026-12-16)
 
 
