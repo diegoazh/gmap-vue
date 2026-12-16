@@ -24,6 +24,13 @@ interface OwnInstanceMaps {
   secondMarker: () => Promise<IMarkerLike | undefined> | undefined;
 }
 
+/**
+ * `cy.wrap()` and the aliases give a jQuery object for an HTML element, such as
+ * a marker, and `.map` of it is the jQuery method. This returns the element.
+ */
+const markerOf = (subject: unknown): IMarkerLike =>
+  (Cypress.dom.isJquery(subject) ? subject.get(0) : subject) as IMarkerLike;
+
 const expectBoundsCloseTo = (
   bounds: Record<string, number> | undefined,
   expected: Record<string, number>,
@@ -195,13 +202,17 @@ describe('Maps without key prop', () => {
       });
     });
     cy.get('@firstMap').then((first) => {
-      cy.get('@firstMarker').should((marker) => {
-        expect((marker as unknown as IMarkerLike).map).to.equal(first);
-      });
-    });
-    cy.get('@secondMap').then((second) => {
-      cy.get('@secondMarker').should((marker) => {
-        expect((marker as unknown as IMarkerLike).map).to.equal(second);
+      cy.get('@secondMap').then((second) => {
+        cy.get('@firstMarker').should((marker) => {
+          const { map } = markerOf(marker);
+          expect(map).to.equal(first);
+          expect(map).to.not.equal(second);
+        });
+        cy.get('@secondMarker').should((marker) => {
+          const { map } = markerOf(marker);
+          expect(map).to.equal(second);
+          expect(map).to.not.equal(first);
+        });
       });
     });
   });
