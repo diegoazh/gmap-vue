@@ -89,7 +89,6 @@ function googleMapsAPIInitializerFactory(): TGoogleMapsAPIInitializerFn {
   };
 }
 
-/** @internal */
 const googleMapsApiInitializer = googleMapsAPIInitializerFactory();
 
 export { googleMapsApiInitializer };

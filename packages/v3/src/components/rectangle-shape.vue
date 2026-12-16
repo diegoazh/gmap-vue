@@ -122,9 +122,7 @@ mapPromise
       ...props.options,
     };
 
-    const { Rectangle } = (await google.maps.importLibrary(
-      'maps',
-    )) as google.maps.MapsLibrary;
+    const { Rectangle } = await google.maps.importLibrary('maps');
     const rectangleShapeInstance = new Rectangle(rectangleOptions);
 
     const rectangleShapePropsConfig = getComponentPropsConfig('GmvRectangle');

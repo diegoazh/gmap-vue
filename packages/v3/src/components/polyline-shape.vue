@@ -124,9 +124,7 @@ mapPromise
       ...props.options,
     };
 
-    const { Polyline } = (await google.maps.importLibrary(
-      'maps',
-    )) as google.maps.MapsLibrary;
+    const { Polyline } = await google.maps.importLibrary('maps');
     const polylineShape = new Polyline(polylineOptions);
 
     const polylineShapePropsConfig = getComponentPropsConfig('GmvPolyline');

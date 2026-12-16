@@ -99,9 +99,7 @@ mapPromise
       ...props.options,
     };
 
-    const { KmlLayer } = (await google.maps.importLibrary(
-      'maps',
-    )) as google.maps.MapsLibrary;
+    const { KmlLayer } = await google.maps.importLibrary('maps');
     const kmlLayer = new KmlLayer(kmlLayerOptions);
 
     const kmlLayerPropsConfig = getComponentPropsConfig('GmvKmlLayer');

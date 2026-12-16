@@ -161,9 +161,7 @@ onMounted(() => {
         ...props.options,
       };
 
-      const { Autocomplete } = (await google.maps.importLibrary(
-        'places',
-      )) as google.maps.PlacesLibrary;
+      const { Autocomplete } = await google.maps.importLibrary('places');
 
       if (typeof Autocomplete !== 'function') {
         throw new Error(

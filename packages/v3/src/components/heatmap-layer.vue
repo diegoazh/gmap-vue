@@ -11,6 +11,10 @@ import {
   usePluginOptions,
 } from '@/composables';
 import type { IHeatmapLayerVueComponentProps } from '@/interfaces';
+import type {
+  ILegacyWeightedLocation,
+  TLegacyHeatmapLayerConstructor,
+} from '@/types';
 import { $heatmapLayerPromise } from '@/keys';
 import { inject, onUnmounted, provide, watch } from 'vue';
 
@@ -28,10 +32,8 @@ import { inject, onUnmounted, provide, watch } from 'vue';
 const props = withDefaults(
   defineProps<{
     data?:
-      | (google.maps.LatLng | google.maps.visualization.WeightedLocation)[]
-      | google.maps.MVCArray<
-          google.maps.LatLng | google.maps.visualization.WeightedLocation
-        >;
+      | (google.maps.LatLng | ILegacyWeightedLocation)[]
+      | google.maps.MVCArray<google.maps.LatLng | ILegacyWeightedLocation>;
     dissipating?: boolean;
     gradient?: string[];
     maxIntensity?: number;
@@ -60,10 +62,8 @@ const props = withDefaults(
 const emits = defineEmits<{
   data_changed: [
     value:
-      | google.maps.MVCArray<
-          google.maps.LatLng | google.maps.visualization.WeightedLocation
-        >
-      | (google.maps.LatLng | google.maps.visualization.WeightedLocation)[],
+      | google.maps.MVCArray<google.maps.LatLng | ILegacyWeightedLocation>
+      | (google.maps.LatLng | ILegacyWeightedLocation)[],
   ];
 }>();
 
@@ -110,7 +110,7 @@ mapPromise
 
     const { HeatmapLayer } = (await google.maps.importLibrary(
       'visualization',
-    )) as google.maps.VisualizationLibrary;
+    )) as unknown as { HeatmapLayer: TLegacyHeatmapLayerConstructor };
     const heatMapLayer = new HeatmapLayer(heatmapLayerOptions);
 
     const heatmapLayerPropsConfig = getComponentPropsConfig('GmvHeatmapLayer');

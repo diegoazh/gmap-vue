@@ -133,9 +133,7 @@ mapPromise
       ...props.options,
     };
 
-    const { Polygon } = (await google.maps.importLibrary(
-      'maps',
-    )) as google.maps.MapsLibrary;
+    const { Polygon } = await google.maps.importLibrary('maps');
     const polygonShape = new Polygon(polygonShapeOptions);
 
     const polygonShapePropsConfig = getComponentPropsConfig('GmvPolygon');

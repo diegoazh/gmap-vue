@@ -1,7 +1,12 @@
 import type { MarkerClusterer } from '@googlemaps/markerclusterer';
 import type { InjectionKey } from 'vue';
 import type { IGmapVuePluginOptions } from '../interfaces';
-import type { TGlobalGoogleObject, TLazyValueGetterFn } from '../types';
+import type {
+  ILegacyDrawingManager,
+  ILegacyHeatmapLayer,
+  TGlobalGoogleObject,
+  TLazyValueGetterFn,
+} from '../types';
 
 export const $recyclePrefix = '__gmc__';
 export const $autocompletePromise = Symbol(
@@ -27,7 +32,7 @@ export const $kmlLayerPromise = Symbol('kmlLayerPromise') as InjectionKey<
 >;
 export const $heatmapLayerPromise = Symbol(
   'heatmapLayerPromise',
-) as InjectionKey<Promise<google.maps.visualization.HeatmapLayer | undefined>>;
+) as InjectionKey<Promise<ILegacyHeatmapLayer | undefined>>;
 export const $circleShapePromise = Symbol('circleShapePromise') as InjectionKey<
   Promise<google.maps.Circle | undefined>
 >;
@@ -42,7 +47,7 @@ export const $rectangleShapePromise = Symbol(
 ) as InjectionKey<Promise<google.maps.Rectangle | undefined>>;
 export const $drawingManagerPromise = Symbol(
   'drawingManagerPromise',
-) as InjectionKey<Promise<google.maps.drawing.DrawingManager | undefined>>;
+) as InjectionKey<Promise<ILegacyDrawingManager | undefined>>;
 export const $gmapOptions = Symbol('gmapOptions') as InjectionKey<
   IGmapVuePluginOptions | undefined
 >;

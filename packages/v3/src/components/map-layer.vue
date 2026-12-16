@@ -403,9 +403,7 @@ onMounted(() => {
         mapInstance = (window[recycleKey] as IGoogleRecycleObject).map;
         mapInstance.setOptions(mapLayerOptions);
       } else {
-        const { Map } = (await google.maps.importLibrary(
-          'maps',
-        )) as google.maps.MapsLibrary;
+        const { Map } = await google.maps.importLibrary('maps');
         mapInstance = new Map(gmvMap.value, mapLayerOptions);
         window[recycleKey] = { map: mapInstance };
       }

@@ -258,9 +258,8 @@ onMounted(() => {
         ...props.options,
       };
 
-      const { StreetViewPanorama } = (await google.maps.importLibrary(
-        'streetView',
-      )) as google.maps.StreetViewLibrary;
+      const { StreetViewPanorama } =
+        await google.maps.importLibrary('streetView');
       const streetViewPanorama = new StreetViewPanorama(
         gmvStreetViewPanorama.value,
         streetViewOptions,

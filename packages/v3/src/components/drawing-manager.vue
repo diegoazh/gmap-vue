@@ -21,6 +21,11 @@ import {
   usePluginOptions,
 } from '@/composables';
 import type { IDrawingManagerVueComponentProps } from '@/interfaces';
+import type {
+  ILegacyDrawingControlOptions,
+  ILegacyOverlayCompleteEvent,
+  TLegacyDrawingManagerConstructor,
+} from '@/types';
 import { $drawingManagerPromise } from '@/keys';
 import { computed, inject, onUnmounted, provide, useSlots, watch } from 'vue';
 
@@ -39,7 +44,7 @@ const props = withDefaults(
   defineProps<{
     circleOptions?: google.maps.CircleOptions;
     drawingControl?: boolean;
-    drawingControlOptions?: google.maps.drawing.DrawingControlOptions;
+    drawingControlOptions?: ILegacyDrawingControlOptions;
     drawingMode?: google.maps.drawing.OverlayType | null;
     markerOptions?: google.maps.marker.AdvancedMarkerElementOptions;
     polygonOptions?: google.maps.PolygonOptions;
@@ -59,7 +64,7 @@ const props = withDefaults(
       | 'BOTTOM_LEFT'
       | 'BOTTOM_RIGHT';
     drawingModes?: google.maps.drawing.OverlayType[];
-    shapes?: google.maps.drawing.OverlayCompleteEvent[];
+    shapes?: ILegacyOverlayCompleteEvent[];
     drawingKey?: string;
     mapKey?: string;
     options?: Record<string, unknown>;
@@ -91,10 +96,10 @@ const emits = defineEmits<{
   polygoncomplete: [value: google.maps.Polygon];
   polylinecomplete: [value: google.maps.Polyline];
   rectanglecomplete: [value: google.maps.Rectangle];
-  overlaycomplete: [value: google.maps.drawing.OverlayCompleteEvent];
-  'update:shapes': [value: google.maps.drawing.OverlayCompleteEvent[]];
-  'added:shape': [value: google.maps.drawing.OverlayCompleteEvent];
-  'removed:shape': [value: google.maps.drawing.OverlayCompleteEvent];
+  overlaycomplete: [value: ILegacyOverlayCompleteEvent];
+  'update:shapes': [value: ILegacyOverlayCompleteEvent[]];
+  'added:shape': [value: ILegacyOverlayCompleteEvent];
+  'removed:shape': [value: ILegacyOverlayCompleteEvent];
 }>();
 const $slots = useSlots();
 
@@ -129,7 +134,7 @@ const drawingLibraryUnavailableMessage =
   'Google removed DrawingManager in Maps JavaScript API v3.65+. ' +
   'Use editable Maps shapes, the Data layer/GeoJSON, or a third-party drawing library such as Terra Draw instead.';
 let map: google.maps.Map | undefined;
-let selectedShape: google.maps.drawing.OverlayCompleteEvent | undefined;
+let selectedShape: ILegacyOverlayCompleteEvent | undefined;
 
 const createDrawingLibraryUnavailableError = (cause?: unknown) => {
   const error = new Error(drawingLibraryUnavailableMessage);
@@ -152,13 +157,12 @@ mapPromise
 
     let drawingLibrary: Partial<google.maps.DrawingLibrary>;
     try {
-      drawingLibrary = (await google.maps.importLibrary(
-        'drawing',
-      )) as Partial<google.maps.DrawingLibrary>;
+      drawingLibrary = await google.maps.importLibrary('drawing');
     } catch (error: unknown) {
       throw createDrawingLibraryUnavailableError(error);
     }
-    const { DrawingManager } = drawingLibrary;
+    const DrawingManager = drawingLibrary.DrawingManager as
+      TLegacyDrawingManagerConstructor | undefined;
     const OverlayType =
       drawingLibrary.OverlayType ??
       (
@@ -222,7 +226,7 @@ mapPromise
 
     drawingManager.addListener(
       'overlaycomplete',
-      async (event: google.maps.drawing.OverlayCompleteEvent) => {
+      async (event: ILegacyOverlayCompleteEvent) => {
         await addShape(event);
       },
     );
@@ -287,7 +291,7 @@ const evaluatedPosition = computed(() => {
  * METHODS
  ******************************************************************************/
 const drawAll = () => {
-  props.shapes?.forEach((shape: google.maps.drawing.OverlayCompleteEvent) => {
+  props.shapes?.forEach((shape: ILegacyOverlayCompleteEvent) => {
     if (!map) {
       throw new Error('the map instance is not defined');
     }
@@ -309,7 +313,7 @@ const clearSelection = () => {
   }
 };
 
-const setSelection = (shape: google.maps.drawing.OverlayCompleteEvent) => {
+const setSelection = (shape: ILegacyOverlayCompleteEvent) => {
   clearSelection();
 
   shape.overlay.setOptions({ editable: true });
@@ -320,7 +324,7 @@ const setSelection = (shape: google.maps.drawing.OverlayCompleteEvent) => {
   selectedShape.overlay.set('strokeColor', '#777');
 };
 
-const addShape = async (shape: google.maps.drawing.OverlayCompleteEvent) => {
+const addShape = async (shape: ILegacyOverlayCompleteEvent) => {
   await setDrawingMode(null);
   emits('added:shape', shape);
   emits('update:shapes', [
@@ -391,7 +395,7 @@ const deleteSelection = () => {
 const clearAll = () => {
   clearSelection();
 
-  props.shapes?.forEach((shape: google.maps.drawing.OverlayCompleteEvent) => {
+  props.shapes?.forEach((shape: ILegacyOverlayCompleteEvent) => {
     shape.overlay.setMap(null);
   });
 };

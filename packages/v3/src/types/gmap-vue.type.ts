@@ -22,6 +22,10 @@ import type {
 } from '@/interfaces';
 import type { MarkerClusterer } from '@googlemaps/markerclusterer';
 import type { Emitter, EventType } from 'mitt';
+import type {
+  ILegacyDrawingManager,
+  ILegacyHeatmapLayer,
+} from './google-maps-legacy.type';
 import type { ComponentOptions, Ref } from 'vue';
 
 /** @internal */
@@ -59,7 +63,6 @@ export type TPluginComponentNames =
  * @property {string[]} events.auto - Events of the Google Maps component instance that should be bind
  * @property {string[]} events.manual - Manual events that should emit or bind
  */
-/** @internal */
 export interface ISinglePluginComponentConfig {
   noBind: string[];
   twoWay: string[];
@@ -81,7 +84,6 @@ export type TGlobalGoogleObject = Partial<typeof google>;
 
 export type TGoogleMapsAPIInitializerFn = (options: ILoadPluginOptions) => void;
 
-/** @internal */
 export type TLazyValueGetterFn<T> = () => Promise<T>;
 
 /** @internal */
@@ -144,12 +146,12 @@ export type TGoogleMapsInstances =
   | google.maps.places.Autocomplete
   | google.maps.KmlLayer
   | google.maps.StreetViewPanorama
-  | google.maps.visualization.HeatmapLayer
+  | ILegacyHeatmapLayer
   | google.maps.Circle
   | google.maps.Polygon
   | google.maps.Polyline
   | google.maps.Rectangle
-  | google.maps.drawing.DrawingManager
+  | ILegacyDrawingManager
   | MarkerClusterer;
 
 export interface IGoogleRecycleObject {

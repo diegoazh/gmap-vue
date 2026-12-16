@@ -135,9 +135,7 @@ mapPromise
       markerIconOptions.map = undefined;
     }
 
-    const { AdvancedMarkerElement } = (await google.maps.importLibrary(
-      'marker',
-    )) as google.maps.MarkerLibrary;
+    const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
     const marker = new AdvancedMarkerElement(markerIconOptions);
 
     const markerIconPropsConfig = getComponentPropsConfig('GmvMarker');
