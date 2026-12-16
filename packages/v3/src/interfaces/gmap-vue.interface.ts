@@ -1,4 +1,12 @@
-import type { ISinglePluginComponentConfig } from '@/types';
+import type {
+  ILegacyDrawingControlOptions,
+  ILegacyDrawingManager,
+  ILegacyDrawingManagerOptions,
+  ILegacyHeatmapLayer,
+  ILegacyOverlayCompleteEvent,
+  ILegacyWeightedLocation,
+  ISinglePluginComponentConfig,
+} from '@/types';
 import type {
   Algorithm,
   MarkerClusterer,
@@ -60,9 +68,6 @@ export interface IGmapVuePluginOptions {
   excludeEventsOnAllComponents?: () => string[];
 }
 
-/**
- * @internal
- */
 export interface IVueProp {
   type?:
     | StringConstructor
@@ -227,12 +232,12 @@ export interface IMarkerClusterVueComponentExpose {
  * @see https://developers.google.com/maps/documentation/javascript/reference/drawing#DrawingManagerOptions.rectangleOptions
  */
 export interface IDrawingManagerVueComponentProps extends Omit<
-  google.maps.drawing.DrawingManagerOptions,
+  ILegacyDrawingManagerOptions,
   'map'
 > {
   circleOptions?: google.maps.CircleOptions;
   drawingControl?: boolean;
-  drawingControlOptions?: google.maps.drawing.DrawingControlOptions;
+  drawingControlOptions?: ILegacyDrawingControlOptions;
   drawingMode?: google.maps.drawing.OverlayType | null;
   markerOptions?: google.maps.marker.AdvancedMarkerElementOptions;
   polygonOptions?: google.maps.PolygonOptions;
@@ -252,7 +257,7 @@ export interface IDrawingManagerVueComponentProps extends Omit<
     | 'BOTTOM_LEFT'
     | 'BOTTOM_RIGHT';
   drawingModes?: google.maps.drawing.OverlayType[];
-  shapes?: google.maps.drawing.OverlayCompleteEvent[];
+  shapes?: ILegacyOverlayCompleteEvent[];
   drawingKey?: string;
   mapKey?: string;
   options?: Record<string, unknown>;
@@ -262,8 +267,8 @@ export interface IDrawingManagerVueComponentExpose {
   setDrawingMode: (mode: google.maps.drawing.OverlayType | null) => void;
   deleteSelection: () => void;
   clearAll: () => void;
-  drawingManagerInstance: google.maps.drawing.DrawingManager | undefined;
-  drawingManagerPromise: Promise<google.maps.drawing.DrawingManager>;
+  drawingManagerInstance: ILegacyDrawingManager | undefined;
+  drawingManagerPromise: Promise<ILegacyDrawingManager>;
 }
 
 /**
@@ -278,10 +283,8 @@ export interface IDrawingManagerVueComponentExpose {
  */
 export interface IHeatmapLayerVueComponentProps {
   data?:
-    | google.maps.MVCArray<
-        google.maps.LatLng | google.maps.visualization.WeightedLocation
-      >
-    | (google.maps.LatLng | google.maps.visualization.WeightedLocation)[];
+    | google.maps.MVCArray<google.maps.LatLng | ILegacyWeightedLocation>
+    | (google.maps.LatLng | ILegacyWeightedLocation)[];
   dissipating?: boolean;
   gradient?: string[];
   maxIntensity?: number;
@@ -293,8 +296,8 @@ export interface IHeatmapLayerVueComponentProps {
 }
 
 export interface IHeatmapLayerVueComponentExpose {
-  heatMapLayerInstance: google.maps.visualization.HeatmapLayer | undefined;
-  heatmapLayerPromise: Promise<google.maps.visualization.HeatmapLayer>;
+  heatMapLayerInstance: ILegacyHeatmapLayer | undefined;
+  heatmapLayerPromise: Promise<ILegacyHeatmapLayer>;
 }
 
 /**

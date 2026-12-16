@@ -3,6 +3,7 @@ import {
   deferredPromiseFactory,
 } from '@/composables/helpers';
 import type { PromiseDeferred } from '@/interfaces';
+import type { ILegacyDrawingManager, ILegacyHeatmapLayer } from '@/types';
 import {
   $autocompletePromise,
   $circleShapePromise,
@@ -216,10 +217,10 @@ export function useDrawingPromise(
   key:
     | string
     | InjectionKey<
-        Promise<google.maps.drawing.DrawingManager | undefined>
+        Promise<ILegacyDrawingManager | undefined>
       > = $drawingManagerPromise,
-): Promise<google.maps.drawing.DrawingManager | undefined> {
-  return usePromise<google.maps.drawing.DrawingManager>(key);
+): Promise<ILegacyDrawingManager | undefined> {
+  return usePromise<ILegacyDrawingManager>(key);
 }
 
 /**
@@ -233,10 +234,10 @@ export function useHeatmapLayerPromise(
   key:
     | string
     | InjectionKey<
-        Promise<google.maps.visualization.HeatmapLayer | undefined>
+        Promise<ILegacyHeatmapLayer | undefined>
       > = $heatmapLayerPromise,
-): Promise<google.maps.visualization.HeatmapLayer | undefined> {
-  return usePromise<google.maps.visualization.HeatmapLayer>(key);
+): Promise<ILegacyHeatmapLayer | undefined> {
+  return usePromise<ILegacyHeatmapLayer>(key);
 }
 
 /**

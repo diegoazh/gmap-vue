@@ -125,9 +125,7 @@ mapPromise
       ...props.options,
     };
 
-    const { Circle } = (await google.maps.importLibrary(
-      'maps',
-    )) as google.maps.MapsLibrary;
+    const { Circle } = await google.maps.importLibrary('maps');
     const circleShape = new Circle(circleShapeOptions);
 
     const circleShapePropsConfig = getComponentPropsConfig('GmvCircle');

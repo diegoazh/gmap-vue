@@ -151,9 +151,7 @@ mapPromise
         console.error(error);
       });
 
-    const { InfoWindow } = (await google.maps.importLibrary(
-      'maps',
-    )) as google.maps.MapsLibrary;
+    const { InfoWindow } = await google.maps.importLibrary('maps');
     const infoWindow = new InfoWindow({
       ...infoWindowOptions,
       content: gmvInfoWindow.value,
