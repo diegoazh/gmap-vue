@@ -38,8 +38,8 @@ import {
 | [`Polygon`](./polygon.md) | `GmvPolygon` | Polygon overlay. |
 | [`Polyline`](./polyline.md) | `GmvPolyline` | Polyline overlay. |
 | [`Rectangle`](./rectangle.md) | `GmvRectangle` | Rectangle overlay. |
-| [`KmlLayer`](./kml-layer.md) | `GmvKmlLayer` | KML layer. |
-| [`HeatmapLayer`](./heatmap-layer.md) | `GmvHeatmapLayer` | Heatmap layer. |
+| [`KmlLayer`](./kml-layer.md) | `GmvKmlLayer` | Legacy KML layer wrapper; requires Maps 3.65 or earlier, unavailable from 3.66. |
+| [`HeatmapLayer`](./heatmap-layer.md) | `GmvHeatmapLayer` | Legacy heatmap layer wrapper; requires Maps 3.64 or earlier, unavailable from 3.65 (its promise rejects). |
 | [`StreetViewPanorama`](./street-view-panorama.md) | `GmvStreetViewPanorama` | Standalone Street View panorama. |
 | [`Cluster`](./cluster.md) | `GmvCluster` | Marker clustering component. |
 | [`DrawingManager`](./drawing-manager.md) | `GmvDrawingManager` | Legacy Drawing Library wrapper. |

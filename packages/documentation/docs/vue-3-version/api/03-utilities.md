@@ -259,7 +259,7 @@ export interface IVueProp {
 
 export interface IGmapVueElementOptions {
   mappedProps: Omit<SinglePluginComponentConfig, 'events'>;
-  props: { [key: string]: IVueProp };
+  props?: { [key: string]: IVueProp };
   events: string[];
   name: string;
   ctr: () => any;

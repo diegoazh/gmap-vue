@@ -18,13 +18,20 @@ For new apps, prefer editable Maps shapes, the Data layer with GeoJSON, or a thi
 
 The component is exported as `DrawingManager` from `@gmap-vue/v3/components` and registered by the plugin as `GmvDrawingManager`.
 
+The `ILegacy*` types on this page come from `@gmap-vue/v3/types` because `@types/google.maps` 3.67 removed the Drawing Library declarations: `google.maps.drawing.DrawingManager` is an empty class there, and `DrawingControlOptions` and `OverlayCompleteEvent` no longer exist.
+
 ## Props
 
 ```ts title="DrawingManager props interface" showLineNumbers
+import type {
+  ILegacyDrawingControlOptions,
+  ILegacyOverlayCompleteEvent,
+} from '@gmap-vue/v3/types';
+
 export interface DrawingManagerProps {
   circleOptions?: google.maps.CircleOptions;
   drawingControl?: boolean;
-  drawingControlOptions?: google.maps.drawing.DrawingControlOptions;
+  drawingControlOptions?: ILegacyDrawingControlOptions;
   drawingMode?: google.maps.drawing.OverlayType | null;
   markerOptions?: google.maps.marker.AdvancedMarkerElementOptions;
   polygonOptions?: google.maps.PolygonOptions;
@@ -44,7 +51,7 @@ export interface DrawingManagerProps {
     | 'BOTTOM_LEFT'
     | 'BOTTOM_RIGHT';
   drawingModes?: google.maps.drawing.OverlayType[];
-  shapes?: google.maps.drawing.OverlayCompleteEvent[];
+  shapes?: ILegacyOverlayCompleteEvent[];
   drawingKey?: string;
   mapKey?: string;
   options?: Record<string, unknown>;
@@ -55,7 +62,7 @@ export interface DrawingManagerProps {
 | --- | --- | --- | --- |
 | `circleOptions` | `google.maps.CircleOptions` | `undefined` | Options for drawn circles. |
 | `drawingControl` | `boolean` | `true` | Shows the built-in Google drawing control. Forced to `false` when the component has a default slot. |
-| `drawingControlOptions` | `google.maps.drawing.DrawingControlOptions` | `undefined` | Google drawing control options. |
+| `drawingControlOptions` | `ILegacyDrawingControlOptions` | `undefined` | Google drawing control options. |
 | `drawingMode` | `google.maps.drawing.OverlayType \| null` | `null` | Current drawing mode. |
 | `markerOptions` | `google.maps.marker.AdvancedMarkerElementOptions` | `undefined` | Options for drawn markers according to wrapper typings. Legacy Google library behavior may differ by Maps version. |
 | `polygonOptions` | `google.maps.PolygonOptions` | `undefined` | Options for drawn polygons. |
@@ -63,7 +70,7 @@ export interface DrawingManagerProps {
 | `rectangleOptions` | `google.maps.RectangleOptions` | `undefined` | Options for drawn rectangles. |
 | `position` | Drawing control position string | `undefined` | Control position, such as `TOP_CENTER` or `RIGHT_TOP`. |
 | `drawingModes` | `google.maps.drawing.OverlayType[]` | `undefined` | Toolbar drawing modes. |
-| `shapes` | `google.maps.drawing.OverlayCompleteEvent[]` | `undefined` | User-owned tracked shapes array. |
+| `shapes` | `ILegacyOverlayCompleteEvent[]` | `undefined` | User-owned tracked shapes array. |
 | `drawingKey` | `string` | `undefined` | Promise key used by `useDrawingPromise(key)`. |
 | `mapKey` | `string` | `undefined` | Map promise key used when the component is not a direct descendant of `GmvMap`. |
 | `options` | `Record<string, unknown>` | `undefined` | Fallback for Google DrawingManager options. Spread after explicit props, so it can override them. |
@@ -79,9 +86,9 @@ The wrapper watches `drawingControlOptions`, `position`, `drawingModes`, and the
 | `polygoncomplete` | `google.maps.Polygon` | Emitted when Google completes a polygon. |
 | `polylinecomplete` | `google.maps.Polyline` | Emitted when Google completes a polyline. |
 | `rectanglecomplete` | `google.maps.Rectangle` | Emitted when Google completes a rectangle. |
-| `update:shapes` | `google.maps.drawing.OverlayCompleteEvent[]` | Emitted with a new shapes array after the wrapper appends a completed overlay. Enables `v-model:shapes`. |
-| `added:shape` | `google.maps.drawing.OverlayCompleteEvent` | Emitted when the wrapper appends a completed shape. |
-| `removed:shape` | `google.maps.drawing.OverlayCompleteEvent` | Intended to emit when the wrapper removes a tracked selected shape. Current source has edge cases; do not rely on this event as the only source of truth. |
+| `update:shapes` | `ILegacyOverlayCompleteEvent[]` | Emitted with a new shapes array after the wrapper appends a completed overlay. Enables `v-model:shapes`. |
+| `added:shape` | `ILegacyOverlayCompleteEvent` | Emitted when the wrapper appends a completed shape. |
+| `removed:shape` | `ILegacyOverlayCompleteEvent` | Intended to emit when the wrapper removes a tracked selected shape. Current source has edge cases; do not rely on this event as the only source of truth. |
 
 The wrapper listens to Google's `overlaycomplete` internally, appends the completed overlay event to `shapes`, emits `added:shape`, and emits `update:shapes` with the new array. The wrapper does not currently re-emit `overlaycomplete` as a Vue event.
 
@@ -100,7 +107,7 @@ When a default slot is present, the built-in drawing control is disabled. The sl
 
 | Exposed member | Type | Description |
 | --- | --- | --- |
-| `drawingManagerPromise` | `Promise<google.maps.drawing.DrawingManager \| undefined>` | Resolves to the underlying Google DrawingManager instance, or rejects with `GmapVueDrawingLibraryUnavailableError` when the Drawing Library is unavailable. |
+| `drawingManagerPromise` | `Promise<ILegacyDrawingManager \| undefined>` | Resolves to the underlying Google DrawingManager instance, or rejects with `GmapVueDrawingLibraryUnavailableError` when the Drawing Library is unavailable. |
 | `setDrawingMode(mode)` | `(mode: google.maps.drawing.OverlayType \| null) => void` | Sets the current drawing mode. |
 | `deleteSelection()` | `() => void` | Deletes the currently selected shape when possible. Current removal events have edge cases; keep app state defensive. |
 | `clearAll()` | `() => void` | Removes tracked shapes from the map. It does not emit a replacement `shapes` array. |
@@ -109,6 +116,7 @@ When a default slot is present, the built-in drawing control is disabled. The sl
 
 ```vue showLineNumbers
 <script setup lang="ts">
+// Legacy: GmvDrawingManager does not work with Maps JavaScript API 3.65 or later.
 import { DrawingManager } from '@gmap-vue/v3/components';
 import { ref } from 'vue';
 

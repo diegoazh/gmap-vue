@@ -6,6 +6,28 @@ sidebar_label: KML Layer
 
 # KML Layer
 
+:::danger Legacy and version-dependent
+
+`GmvKmlLayer` wraps `google.maps.KmlLayer`, which Google removed from the Maps JavaScript API in version 3.66 (2026-10-22). It works only when your app loads Maps JavaScript API **3.65**, the last version that includes it, which Google plans to decommission in **May 2027**. From 3.66 on, including the default weekly channel (3.67 at the time of writing), `GmvKmlLayer` is unavailable. If the requested version is retired or invalid, Google silently falls back to the default channel, so the layer stops working without a load error.
+
+To pin Maps 3.65, set `v` in the plugin `load` option:
+
+```ts
+app.use(
+  createGmapVuePlugin({
+    load: { key: "YOUR_API_KEY", v: "3.65" },
+  }),
+);
+```
+
+Pinning `v` applies to every component of the app, not only `GmvKmlLayer`.
+
+When the layer cannot be created, `kmlLayerPromise` rejects with a `GmapVueKmlLayerUnavailableError`; see [Errors](#errors).
+
+For new apps, convert your KML to GeoJSON and render it with the Maps [Data layer](https://developers.google.com/maps/documentation/javascript/datalayer) (`map.data.addGeoJson(...)`). Google also suggests data-driven styling for datasets or third-party libraries such as deck.gl and geoxml3; see the [Google KmlLayer migration notes](https://developers.google.com/maps/documentation/javascript/kmllayer). The Data layer does not fit the viewport automatically, so compute the bounds of your features and call `map.fitBounds(...)` yourself.
+
+:::
+
 :::info Official sources
 
 - [KML Layer guide](https://developers.google.com/maps/documentation/javascript/kmllayer)
@@ -60,10 +82,11 @@ The component declares `defaultviewport_changed` and `status_changed` internally
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `kmlLayerPromise` | `Promise<google.maps.KmlLayer \| undefined>` | Resolves to the underlying Google KmlLayer instance. |
+| `kmlLayerPromise` | `Promise<google.maps.KmlLayer \| undefined>` | Resolves to the underlying Google KmlLayer instance, or rejects with `GmapVueKmlLayerUnavailableError` when `KmlLayer` is missing or its constructor throws. |
 
 ```vue showLineNumbers
 <script setup lang="ts">
+// Legacy: GmvKmlLayer works only with Maps JavaScript API 3.65 or earlier (unavailable from 3.66).
 import { KmlLayer } from '@gmap-vue/v3/components';
 import { ref } from 'vue';
 
@@ -85,6 +108,32 @@ async function logStatus() {
 
   <button @click="logStatus">Log status</button>
 </template>
+```
+
+## Errors
+
+The component settles `kmlLayerPromise` when it fails, and logs the error message with `console.error`.
+
+| Failure | Promise rejects with |
+| --- | --- |
+| The `KmlLayer` constructor is missing from the `maps` library, or `new KmlLayer()` throws (Maps 3.66 and later). | An `Error` named `GmapVueKmlLayerUnavailableError`. `error.cause` holds Google's error when the constructor threw. The message says Maps 3.65 is the last version with `KmlLayer` and suggests GeoJSON with the Data layer. |
+| Any other failure, such as an undefined map instance. | That failure's own error, unchanged. |
+
+For how every component promise settles when setup fails, see [When a component fails to set up](/docs/vue-3-version/api/composables#when-a-component-fails-to-set-up).
+
+```ts showLineNumbers
+import { useKmlPromise } from '@gmap-vue/v3/composables';
+
+try {
+  const kmlLayer = await useKmlPromise('campus-kml');
+  console.log(kmlLayer?.getStatus());
+} catch (error) {
+  if (error instanceof Error && error.name === 'GmapVueKmlLayerUnavailableError') {
+    console.warn(error.message, error.cause);
+  } else {
+    throw error;
+  }
+}
 ```
 
 ## Composable access
