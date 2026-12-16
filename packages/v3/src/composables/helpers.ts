@@ -499,6 +499,7 @@ export function bindProps(
  * @param  {Object} AnyGoogleMapsClassInstance - Any Google Maps instance
  * @param {() => void} emits - The Vue emit object built with defineEmits function
  * @param {string[]} [excludedEvents=[]] - List of events that shouldn't be bind
+ * @param {Function} [track] - Receives the handle of each listener that is added, to remove it later
  * @returns {void}
  *
  * @internal
@@ -508,20 +509,22 @@ export function bindGoogleMapsEventsToVueEventsOnSetup(
   AnyGoogleMapsClassInstance: TGoogleMapsInstances,
   emits: (ev: string, value: any) => void,
   excludedEvents: string[] = [],
+  track?: (listener: google.maps.MapsEventListener | undefined) => void,
 ): void {
   eventsComponentConfig.forEach((eventName) => {
     if (
       !excludedEvents.includes(eventName) &&
       !eventName.includes('_changed')
     ) {
-      (
+      const listener = (
         AnyGoogleMapsClassInstance.addListener as (
           e: string,
           cbk: (ev: any) => void,
-        ) => void
+        ) => google.maps.MapsEventListener | undefined
       )(eventName, (ev: any) => {
         emits(eventName, ev);
       });
+      track?.(listener);
     }
   });
 }
@@ -539,6 +542,7 @@ export function bindGoogleMapsEventsToVueEventsOnSetup(
  * @param  {Object} AnyGoogleMapsClassInstance the Maps, Marker, Circle or any Google Maps class instance
  * @param {() => void} emits - The Vue emit object built with defineEmits function
  * @param  {Object} props - Vue component props  of the component that should be synced with the Google Maps instances props
+ * @param {Function} [track] - Receives the handle of each listener that is added, to remove it later
  * @returns {void} The object which contain all event names to and params that should be used to add listener to the Google Maps instance
  *
  * @internal
@@ -548,6 +552,7 @@ export function bindPropsWithGoogleMapsSettersAndGettersOnSetup(
   AnyGoogleMapsClassInstance: TGoogleMapsInstances,
   emits: (ev: string, value: unknown) => void,
   props: Record<string, unknown>,
+  track?: (listener: google.maps.MapsEventListener | undefined) => void,
 ): void {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const instance = AnyGoogleMapsClassInstance as any;
@@ -575,11 +580,11 @@ export function bindPropsWithGoogleMapsSettersAndGettersOnSetup(
             ? () => (instance[getMethodName] as () => unknown).call(instance)
             : () => instance[propKey] as unknown;
 
-          (
+          const listener = (
             AnyGoogleMapsClassInstance.addListener as (
               e: string,
               cbk: () => void,
-            ) => void
+            ) => google.maps.MapsEventListener | undefined
           )(eventName, () => {
             const value = getValue();
 
@@ -587,6 +592,7 @@ export function bindPropsWithGoogleMapsSettersAndGettersOnSetup(
               emits(eventName, value);
             }
           });
+          track?.(listener);
         }
       }
     }

@@ -185,10 +185,17 @@ const pathsEventListeners: [
   google.maps.MapsEventListener,
 ][] = [];
 
+// set at unmount: the paths can be arrays of the user that outlive this shape
+let unmounted = false as boolean;
+
 watch(
   () => props.paths,
   async (newValue, oldValue) => {
     const polygonShape = await promise.catch(() => null);
+
+    if (unmounted) {
+      return;
+    }
 
     if (polygonShape === null) {
       // the setup failed and was already reported when the promise rejected
@@ -266,6 +273,9 @@ watch(
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
+  unmounted = true;
+  clearEvents(pathsEventListeners);
+
   (await promise.catch(() => undefined))?.setMap(null);
 });
 

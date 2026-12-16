@@ -1,3 +1,5 @@
+import { removeListenerSafely } from './listener-disposer';
+
 /**
  * @internal
  *
@@ -12,8 +14,9 @@ function clearEvents(
     google.maps.MapsEventListener,
   ][],
 ): void {
-  eventListeners.forEach(([, listenerHandle]) => {
-    google.maps.event.removeListener(listenerHandle);
+  // the list is emptied, so a handle is never removed twice
+  eventListeners.splice(0).forEach(([, listenerHandle]) => {
+    removeListenerSafely(listenerHandle);
   });
 }
 

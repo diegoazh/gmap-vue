@@ -35,6 +35,7 @@ import {
   leaveFreeMap,
   takeFreeMap,
 } from '@/composables/map-recycle';
+import { useListenerDisposer } from '@/composables/listener-disposer';
 import { $mapPromise, $recyclePrefix } from '@/keys';
 import type { Emitter, EventType } from 'mitt';
 import {
@@ -393,6 +394,7 @@ watch(
  * HOOKS
  ******************************************************************************/
 let ownMap: google.maps.Map | undefined;
+const disposer = useListenerDisposer();
 
 onMounted(() => {
   getGoogleMapsApiPromiseOrReject(
@@ -431,73 +433,86 @@ onMounted(() => {
 
       onMountedResizeBusHook(props, resizePreserveCenter);
 
-      const mapLayerPropsConfig = getComponentPropsConfig('GmvMap');
-      const mapLayerEventsConfig = getComponentEventsConfig('GmvMap', 'auto');
+      // the map can outlive this component: what is added to it here is
+      // removed (listeners) and stopped (watchers) when the component goes
+      const readyMap = mapInstance;
+      disposer.run(() => {
+        const mapLayerPropsConfig = getComponentPropsConfig('GmvMap');
+        const mapLayerEventsConfig = getComponentEventsConfig('GmvMap', 'auto');
 
-      // binding properties (two and one way)
-      bindPropsWithGoogleMapsSettersAndGettersOnSetup(
-        mapLayerPropsConfig,
-        mapInstance,
-        emits as (ev: string, value: unknown) => void,
-        props,
-      );
+        // binding properties (two and one way)
+        bindPropsWithGoogleMapsSettersAndGettersOnSetup(
+          mapLayerPropsConfig,
+          readyMap,
+          emits as (ev: string, value: unknown) => void,
+          props,
+          disposer.track,
+        );
 
-      // Auto bind all events by default
-      bindGoogleMapsEventsToVueEventsOnSetup(
-        mapLayerEventsConfig,
-        mapInstance,
-        emits as (ev: string, value: unknown) => void,
-        excludedEvents,
-      );
+        // Auto bind all events by default
+        bindGoogleMapsEventsToVueEventsOnSetup(
+          mapLayerEventsConfig,
+          readyMap,
+          emits as (ev: string, value: unknown) => void,
+          excludedEvents,
+          disposer.track,
+        );
 
-      // manually trigger center and zoom
-      twoWayBindingWrapper(
-        (
-          increment: () => void,
-          decrement: () => void,
-          shouldUpdate: () => boolean,
-        ) => {
-          mapInstance.addListener('center_changed', () => {
-            if (shouldUpdate()) {
-              /**
-               * This event is fired when the map center property changes. It sends the position displayed at the center of the map. If the center or bounds have not been set then the result is undefined. (types: `LatLng|undefined`)
-               *
-               * @event center_changed
-               * @type {(LatLng|undefined)}
-               */
-              emits('center_changed', mapInstance.getCenter());
-            }
+        // manually trigger center and zoom
+        twoWayBindingWrapper(
+          (
+            increment: () => void,
+            decrement: () => void,
+            shouldUpdate: () => boolean,
+          ) => {
+            disposer.track(
+              readyMap.addListener('center_changed', () => {
+                if (shouldUpdate()) {
+                  /**
+                   * This event is fired when the map center property changes. It sends the position displayed at the center of the map. If the center or bounds have not been set then the result is undefined. (types: `LatLng|undefined`)
+                   *
+                   * @event center_changed
+                   * @type {(LatLng|undefined)}
+                   */
+                  emits('center_changed', readyMap.getCenter());
+                }
 
-            decrement();
-          });
+                decrement();
+              }),
+            );
 
-          const updateCenter = () => {
-            increment();
+            const updateCenter = () => {
+              increment();
 
-            mapInstance.setCenter(finalLatLng.value);
-          };
+              readyMap.setCenter(finalLatLng.value);
+            };
 
-          watch([finalLat, finalLng], updateCenter);
-        },
-      );
+            watch([finalLat, finalLng], updateCenter);
+          },
+        );
 
-      mapInstance.addListener('zoom_changed', () => {
-        /**
-         * This event is fired when the map zoom property changes. It sends the zoom of the map. If the zoom has not been set then the result is undefined. (types: `number|undefined`)
-         *
-         * @event zoom_changed
-         * @type {(number|undefined)}
-         */
-        emits('zoom_changed', mapInstance.getZoom());
-      });
-      mapInstance.addListener('bounds_changed', () => {
-        /**
-         * This event is fired when the viewport bounds have changed. It sends The lat/lng bounds of the current viewport.
-         *
-         * @event bounds_changed
-         * @type {LatLngBounds}
-         */
-        emits('bounds_changed', mapInstance.getBounds());
+        disposer.track(
+          readyMap.addListener('zoom_changed', () => {
+            /**
+             * This event is fired when the map zoom property changes. It sends the zoom of the map. If the zoom has not been set then the result is undefined. (types: `number|undefined`)
+             *
+             * @event zoom_changed
+             * @type {(number|undefined)}
+             */
+            emits('zoom_changed', readyMap.getZoom());
+          }),
+        );
+        disposer.track(
+          readyMap.addListener('bounds_changed', () => {
+            /**
+             * This event is fired when the viewport bounds have changed. It sends The lat/lng bounds of the current viewport.
+             *
+             * @event bounds_changed
+             * @type {LatLngBounds}
+             */
+            emits('bounds_changed', readyMap.getBounds());
+          }),
+        );
       });
 
       if (!mapPromiseDeferred.resolve) {
@@ -507,11 +522,18 @@ onMounted(() => {
       mapPromiseDeferred.resolve(mapInstance);
     })
     .catch((error: unknown) => {
+      // no listener stays on a map that can be reused
+      disposer.dispose();
       rejectComponentPromise(mapPromiseDeferred, error, promise, true);
     });
 });
 
 onBeforeUnmount(async () => {
+  // before anything else, and without waiting: what this component added to
+  // the map goes now, also when the setup is still running (it adds nothing
+  // after this)
+  disposer.dispose();
+
   // a map that is ready leaves its div free at once, so a map that is added
   // in the same tick can use it
   const mapInstance = ownMap ?? (await promise.catch(() => undefined));

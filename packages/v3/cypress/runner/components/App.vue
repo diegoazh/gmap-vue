@@ -113,6 +113,11 @@
           </button>
         </li>
         <li>
+          <button name="map-reuse" @click="loadTestComponent('MapReuseTest')">
+            Map reuse
+          </button>
+        </li>
+        <li>
           <button
             name="street-view-panorama"
             @click="loadTestComponent('StreetViewPanoramaTest')"
@@ -149,6 +154,7 @@ import DrawingManagerTest from './DrawingManagerTest.vue';
 import StreetViewPanoramaTest from './StreetViewPanoramaTest.vue';
 import OwnInstanceTest from './OwnInstanceTest.vue';
 import OwnInstanceMapsTest from './OwnInstanceMapsTest.vue';
+import MapReuseTest from './MapReuseTest.vue';
 
 export default {
   name: 'App',
@@ -171,6 +177,7 @@ export default {
     StreetViewPanoramaTest,
     OwnInstanceTest,
     OwnInstanceMapsTest,
+    MapReuseTest,
   },
   data() {
     return {
