@@ -1,5 +1,13 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type MockInstance,
+} from 'vitest';
 import type { ComponentInstance } from 'vue';
 // @ts-expect-error Vue SFC imports are handled by Vite/Vitest.
 import DrawingManager from '../src/components/drawing-manager.vue';
@@ -11,6 +19,7 @@ import {
   googleMock,
   type MockComponentConstructorWithHTML,
 } from './mocks/global.mock';
+import { outcomeOf, rejectedPromise, settle } from './mocks/setup-failure';
 
 describe('DrawingManager component', () => {
   let Map: MockComponentConstructorWithHTML;
@@ -95,6 +104,28 @@ describe('DrawingManager component', () => {
     wrapper.unmount();
   });
 
+  it('should set the drawing mode of the instance when the setup succeeded', async () => {
+    // given
+    const wrapper = mount(DrawingManager, {
+      props: { drawingKey: 'drawing-mode-success' },
+    });
+    await flushPromises();
+    const exposed = wrapper.getCurrentComponent().exposed as {
+      setDrawingMode: (mode: string | null) => Promise<void>;
+      drawingManagerPromise: Promise<{
+        setDrawingMode: ReturnType<typeof vi.fn>;
+      }>;
+    };
+    const instance = await exposed.drawingManagerPromise;
+
+    // when
+    await exposed.setDrawingMode('circle');
+
+    // then
+    expect(instance.setDrawingMode).toHaveBeenCalledWith('circle');
+    wrapper.unmount();
+  });
+
   it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
     // given
     const wrapper = mount(DrawingManager);
@@ -163,5 +194,126 @@ describe('DrawingManager component', () => {
     expect(consoleError).toHaveBeenCalledWith(
       expect.stringContaining('Drawing Library is unavailable'),
     );
+  });
+});
+
+describe('DrawingManager component after the setup failed', () => {
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown) => unhandled.push(reason);
+  let consoleError: MockInstance;
+
+  beforeEach(() => {
+    unhandled.length = 0;
+    process.on('unhandledRejection', onUnhandled);
+    consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    vi.stubGlobal('google', googleMock);
+    vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
+      load: { key: 'abc', mapId: 'test' },
+    });
+    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
+  });
+
+  afterEach(() => {
+    process.off('unhandledRejection', onUnhandled);
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const mountFailed = (reason: unknown, drawingKey: string) => {
+    vi.spyOn(composables, 'findParentInstanceByName').mockImplementation(
+      () =>
+        ({
+          exposed: { mapPromise: rejectedPromise(reason) },
+        }) as unknown as ComponentInstance<unknown>,
+    );
+    return mount(DrawingManager, { props: { drawingKey } });
+  };
+
+  const promiseOf = (wrapper: { getCurrentComponent: () => unknown }) =>
+    (
+      (wrapper.getCurrentComponent() as { exposed: unknown }).exposed as {
+        drawingManagerPromise: Promise<unknown>;
+      }
+    ).drawingManagerPromise;
+
+  it('should reject with the error of the map and report it once', async () => {
+    // given
+    const mapError = new Error('the map failed');
+    const wrapper = mountFailed(mapError, 'drawing-map-failed');
+
+    // when
+    const outcome = await outcomeOf(promiseOf(wrapper));
+
+    // then
+    expect(outcome.status).toBe('rejected');
+    expect((outcome as { error: Error }).error).toBe(mapError);
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    expect(consoleError).toHaveBeenCalledWith('the map failed');
+    wrapper.unmount();
+  });
+
+  it('should keep the named error and the cause when the failure is not an Error', async () => {
+    // given
+    const wrapper = mountFailed('plain failure', 'drawing-plain-failure');
+
+    // when
+    const outcome = await outcomeOf(promiseOf(wrapper));
+
+    // then
+    const { error } = outcome as { error: Error & { cause?: unknown } };
+    expect(error.name).toBe('GmapVueDrawingLibraryUnavailableError');
+    expect(error.cause).toBe('plain failure');
+    expect(consoleError).toHaveBeenCalledWith(error.message);
+    wrapper.unmount();
+  });
+
+  it('should tolerate setDrawingMode and every watcher without extra unhandled rejections or logs', async () => {
+    // given
+    const wrapper = mountFailed(new Error('watchers'), 'drawing-watchers');
+    await outcomeOf(promiseOf(wrapper));
+    unhandled.length = 0;
+    consoleError.mockClear();
+    const exposed = wrapper.getCurrentComponent().exposed as {
+      setDrawingMode: (mode: null) => Promise<void>;
+    };
+
+    // when
+    const mode = await outcomeOf(exposed.setDrawingMode(null));
+    await wrapper.setProps({
+      drawingControlOptions: { position: 'TOP_LEFT' },
+      position: 'TOP_LEFT',
+      drawingModes: ['circle'],
+      circleOptions: { fillColor: '#f00' },
+      markerOptions: { draggable: true },
+      polygonOptions: { fillColor: '#0f0' },
+      polylineOptions: { strokeColor: '#00f' },
+      rectangleOptions: { fillColor: '#ff0' },
+    });
+    await settle();
+
+    // then
+    expect(mode.status).toBe('resolved');
+    expect(unhandled).toHaveLength(0);
+    expect(consoleError).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('should complete the cleanup on unmount after the failure', async () => {
+    // given
+    const wrapper = mountFailed(new Error('cleanup'), 'drawing-cleanup');
+    await outcomeOf(promiseOf(wrapper));
+    unhandled.length = 0;
+
+    // when
+    wrapper.unmount();
+    await settle();
+
+    // then
+    expect(composables.useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
+      'drawing-cleanup',
+    );
+    expect(unhandled).toHaveLength(0);
   });
 });

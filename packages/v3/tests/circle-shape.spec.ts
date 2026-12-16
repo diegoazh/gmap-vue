@@ -10,6 +10,7 @@ import {
   googleMock,
   type MockComponentConstructorWithHTML,
 } from './mocks/global.mock';
+import { describeSetupFailure } from './mocks/setup-failure';
 
 describe('CircleShape component', () => {
   let Map: MockComponentConstructorWithHTML;
@@ -108,5 +109,15 @@ describe('CircleShape component', () => {
     // then
     expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
     expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(props.circleKey);
+  });
+});
+
+describe('CircleShape component setup failure', () => {
+  describeSetupFailure({
+    component: Circle,
+    template: '<div></div>',
+    exposedPromise: 'circleShapePromise',
+    keyProp: 'circleKey',
+    source: 'map',
   });
 });

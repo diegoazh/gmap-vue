@@ -10,8 +10,10 @@ import {
   useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { IHeatmapLayerVueComponentProps } from '@/interfaces';
 import type {
+  ILegacyHeatmapLayer,
   ILegacyWeightedLocation,
   TLegacyHeatmapLayerConstructor,
 } from '@/types';
@@ -93,6 +95,22 @@ provide(props.heatmapKey ?? $heatmapLayerPromise, promise);
 // eslint-disable-next-line vue/component-definition-name-casing
 defineOptions({ name: 'heatmap-layer' });
 const excludedEvents = usePluginOptions()?.excludeEventsOnAllComponents?.();
+const heatmapLayerUnavailableMessage =
+  '[GmapVue] The Google Maps JavaScript API HeatmapLayer is unavailable. ' +
+  'Google removed HeatmapLayer in Maps JavaScript API v3.65; v3.64 is the last version where it works. ' +
+  'Use the HeatmapLayer from deck.gl instead, or pin the Maps version to 3.64.';
+
+const createHeatmapLayerUnavailableError = (cause?: unknown) => {
+  const error = new Error(heatmapLayerUnavailableMessage);
+  error.name = 'GmapVueHeatmapLayerUnavailableError';
+
+  if (cause !== undefined) {
+    (error as Error & { cause?: unknown }).cause = cause;
+  }
+
+  return error;
+};
+
 mapPromise
   .then(async (mapInstance) => {
     if (!mapInstance) {
@@ -110,8 +128,20 @@ mapPromise
 
     const { HeatmapLayer } = (await google.maps.importLibrary(
       'visualization',
-    )) as unknown as { HeatmapLayer: TLegacyHeatmapLayerConstructor };
-    const heatMapLayer = new HeatmapLayer(heatmapLayerOptions);
+    )) as unknown as Partial<{
+      HeatmapLayer: TLegacyHeatmapLayerConstructor;
+    }>;
+
+    if (!HeatmapLayer) {
+      throw createHeatmapLayerUnavailableError();
+    }
+
+    let heatMapLayer: ILegacyHeatmapLayer;
+    try {
+      heatMapLayer = new HeatmapLayer(heatmapLayerOptions);
+    } catch (error: unknown) {
+      throw createHeatmapLayerUnavailableError(error);
+    }
 
     const heatmapLayerPropsConfig = getComponentPropsConfig('GmvHeatmapLayer');
     const heatmapLayerEventsConfig = getComponentEventsConfig(
@@ -140,7 +170,7 @@ mapPromise
     heatmapLayerPromiseDeferred.resolve(heatMapLayer);
   })
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(heatmapLayerPromiseDeferred, error, promise);
   });
 
 /*******************************************************************************
@@ -157,7 +187,7 @@ mapPromise
 watch(
   () => props.data,
   async (value, oldValue) => {
-    const heatMapLayer = await promise;
+    const heatMapLayer = await promise.catch(() => undefined);
 
     if (heatMapLayer) {
       if (value && value !== oldValue) {
@@ -172,7 +202,8 @@ watch(
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
-  (await promise)?.setMap(null);
+  const heatMapLayer = await promise.catch(() => undefined);
+  heatMapLayer?.setMap(null);
   useDestroyPromisesOnUnmounted(props.heatmapKey ?? $heatmapLayerPromise);
 });
 /*******************************************************************************

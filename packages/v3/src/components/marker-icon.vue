@@ -11,6 +11,10 @@ import {
   useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
+import {
+  hasBeenReported,
+  rejectComponentPromise,
+} from '@/composables/component-failure';
 import type { IMarkerIconVueComponentProps } from '@/interfaces';
 import { $markerPromise } from '@/keys';
 import type { MarkerClusterer } from '@googlemaps/markerclusterer';
@@ -195,7 +199,9 @@ mapPromise
           rawClusterOwner = clusterInstance;
         })
         .catch((error: unknown) => {
-          console.error(error);
+          if (!hasBeenReported(error)) {
+            console.error(error);
+          }
         });
     }
 
@@ -205,8 +211,8 @@ mapPromise
 
     markerPromiseDeferred.resolve(marker);
   })
-  .catch((reason: unknown) => {
-    throw reason;
+  .catch((error: unknown) => {
+    rejectComponentPromise(markerPromiseDeferred, error, promise, true);
   });
 
 /*******************************************************************************
@@ -231,7 +237,13 @@ const clusterOwner = computed({
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
-  const marker = await promise;
+  const marker = await promise.catch(() => null);
+
+  if (marker === null) {
+    // the setup failed and was already reported when the promise rejected
+    useDestroyPromisesOnUnmounted(props.markerKey ?? $markerPromise);
+    return;
+  }
 
   if (!marker) {
     console.error('the marker instance is not defined');

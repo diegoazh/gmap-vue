@@ -12,6 +12,7 @@ import {
   googleMock,
   valueMocks,
 } from './mocks/global.mock';
+import { describeSetupFailure, outcomeOf } from './mocks/setup-failure';
 
 describe('AutocompleteInput component', () => {
   let wrapper: VueWrapper<unknown, ComponentInstance<Autocomplete>>;
@@ -124,5 +125,76 @@ describe('AutocompleteInput component', () => {
     expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
       props.autocompleteKey,
     );
+  });
+});
+
+describe('AutocompleteInput component restrictions', () => {
+  it('should apply the new component restrictions when the setup succeeded', async () => {
+    // given
+    vi.stubGlobal('google', googleMock);
+    vi.spyOn(composables, 'useGoogleMapsApiPromiseLazy').mockResolvedValue({});
+    vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
+      load: { key: 'abc', mapId: 'test' },
+    });
+    const wrapper = mount(Autocomplete, {
+      props: { autocompleteKey: 'restrictions' },
+    });
+    await flushPromises();
+    autocompleteValues.setComponentRestrictions.mockClear();
+
+    // when
+    await wrapper.setProps({ componentRestrictions: { country: 'es' } });
+    await flushPromises();
+
+    // then
+    expect(autocompleteValues.setComponentRestrictions).toHaveBeenCalledWith({
+      country: 'es',
+    });
+    wrapper.unmount();
+  });
+});
+
+describe('AutocompleteInput component setup failure', () => {
+  describeSetupFailure({
+    component: Autocomplete,
+    exposedPromise: 'autocompletePromise',
+    keyProp: 'autocompleteKey',
+    source: 'loader',
+    watchedProps: { componentRestrictions: { country: 'us' } },
+  });
+});
+
+describe('AutocompleteInput component without an input to attach to', () => {
+  it('should reject the promise when the default input is replaced by a slot without the ref', async () => {
+    // given
+    vi.stubGlobal('google', googleMock);
+    vi.spyOn(composables, 'useGoogleMapsApiPromiseLazy').mockResolvedValue({});
+    vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
+      load: { key: 'abc', mapId: 'test' },
+    });
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const wrapper = mount(Autocomplete, {
+      props: { autocompleteKey: 'no-input' },
+      slots: { default: () => h('div') },
+    });
+
+    // when
+    const outcome = await outcomeOf(
+      (
+        wrapper.getCurrentComponent().exposed as {
+          autocompletePromise: Promise<unknown>;
+        }
+      ).autocompletePromise,
+    );
+
+    // then
+    expect(outcome.status).toBe('rejected');
+    expect((outcome as { error: Error }).error.message).toContain(
+      'gmvAutoCompleteInput',
+    );
+    expect(consoleError).toHaveBeenCalled();
+    wrapper.unmount();
   });
 });

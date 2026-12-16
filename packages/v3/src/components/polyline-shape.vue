@@ -11,6 +11,7 @@ import {
   usePluginOptions,
   useShapesHelpers,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { IPolylineShapeVueComponentProps } from '@/interfaces';
 import { $polylineShapePromise } from '@/keys';
 import { inject, onUnmounted, provide, watch } from 'vue';
@@ -153,7 +154,7 @@ mapPromise
     polylinePromiseDeferred.resolve(polylineShape);
   })
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(polylinePromiseDeferred, error, promise);
   });
 
 /*******************************************************************************
@@ -176,7 +177,12 @@ const pathEventListeners: [
 watch(
   () => props.path,
   async (newValue, oldValue) => {
-    const polylineShape = await promise;
+    const polylineShape = await promise.catch(() => null);
+
+    if (polylineShape === null) {
+      // the setup failed and was already reported when the promise rejected
+      return;
+    }
 
     if (!polylineShape) {
       console.error('polyline was not defined');
@@ -231,7 +237,7 @@ watch(
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
-  (await promise)?.setMap(null);
+  (await promise.catch(() => undefined))?.setMap(null);
   useDestroyPromisesOnUnmounted(props.polylineKey ?? $polylineShapePromise);
 });
 

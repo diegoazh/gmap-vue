@@ -11,6 +11,7 @@ import {
   usePluginOptions,
   useShapesHelpers,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { IPolygonShapeVueComponentProps } from '@/interfaces';
 import { $polygonShapePromise } from '@/keys';
 import { inject, onUnmounted, provide, watch } from 'vue';
@@ -162,7 +163,7 @@ mapPromise
     polygonPromiseDeferred.resolve(polygonShape);
   })
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(polygonPromiseDeferred, error, promise);
   });
 
 /*******************************************************************************
@@ -188,7 +189,12 @@ const pathsEventListeners: [
 watch(
   () => props.paths,
   async (newValue, oldValue) => {
-    const polygonShape = await promise;
+    const polygonShape = await promise.catch(() => null);
+
+    if (polygonShape === null) {
+      // the setup failed and was already reported when the promise rejected
+      return;
+    }
 
     if (!polygonShape) {
       console.error('polygon was not defined');
@@ -261,7 +267,7 @@ watch(
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
-  (await promise)?.setMap(null);
+  (await promise.catch(() => undefined))?.setMap(null);
   useDestroyPromisesOnUnmounted(props.polygonKey ?? $polygonShapePromise);
 });
 

@@ -10,6 +10,7 @@ import {
   useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { IKmlLayerVueComponentProps } from '@/interfaces';
 import { $kmlLayerPromise } from '@/keys';
 import { inject, onUnmounted, provide } from 'vue';
@@ -84,6 +85,22 @@ provide(props.kmlKey ?? $kmlLayerPromise, promise);
 // eslint-disable-next-line vue/component-definition-name-casing
 defineOptions({ name: 'kml-layer' });
 const excludedEvents = usePluginOptions()?.excludeEventsOnAllComponents?.();
+const kmlLayerUnavailableMessage =
+  '[GmapVue] The Google Maps JavaScript API KmlLayer is unavailable. ' +
+  'Google removed KmlLayer in Maps JavaScript API v3.66; v3.65 is the last version that includes it. ' +
+  'Use GeoJSON with the Data layer (google.maps.Data) instead, or pin the Maps version to 3.65.';
+
+const createKmlLayerUnavailableError = (cause?: unknown) => {
+  const error = new Error(kmlLayerUnavailableMessage);
+  error.name = 'GmapVueKmlLayerUnavailableError';
+
+  if (cause !== undefined) {
+    (error as Error & { cause?: unknown }).cause = cause;
+  }
+
+  return error;
+};
+
 mapPromise
   .then(async (mapInstance) => {
     if (!mapInstance) {
@@ -99,8 +116,20 @@ mapPromise
       ...props.options,
     };
 
-    const { KmlLayer } = await google.maps.importLibrary('maps');
-    const kmlLayer = new KmlLayer(kmlLayerOptions);
+    const { KmlLayer } = (await google.maps.importLibrary(
+      'maps',
+    )) as Partial<google.maps.MapsLibrary>;
+
+    if (!KmlLayer) {
+      throw createKmlLayerUnavailableError();
+    }
+
+    let kmlLayer: google.maps.KmlLayer;
+    try {
+      kmlLayer = new KmlLayer(kmlLayerOptions);
+    } catch (error: unknown) {
+      throw createKmlLayerUnavailableError(error);
+    }
 
     const kmlLayerPropsConfig = getComponentPropsConfig('GmvKmlLayer');
     const kmlLayerEventsConig = getComponentEventsConfig('GmvKmlLayer', 'auto');
@@ -125,7 +154,7 @@ mapPromise
     kmlPromiseDeferred.resolve(kmlLayer);
   })
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(kmlPromiseDeferred, error, promise);
   });
 
 /*******************************************************************************
@@ -144,7 +173,8 @@ mapPromise
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
-  (await promise)?.setMap(null);
+  const kmlLayer = await promise.catch(() => undefined);
+  kmlLayer?.setMap(null);
   useDestroyPromisesOnUnmounted(props.kmlKey ?? $kmlLayerPromise);
 });
 /*******************************************************************************

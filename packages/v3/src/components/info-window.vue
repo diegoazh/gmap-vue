@@ -21,6 +21,10 @@ import {
   useMarkerPromise,
   usePluginOptions,
 } from '@/composables';
+import {
+  hasBeenReported,
+  rejectComponentPromise,
+} from '@/composables/component-failure';
 import type { IInfoWindowVueComponentProps } from '@/interfaces';
 import { $infoWindowPromise } from '@/keys';
 import {
@@ -148,7 +152,9 @@ mapPromise
         }
       })
       .catch((error: unknown) => {
-        console.error(error);
+        if (!hasBeenReported(error)) {
+          console.error(error);
+        }
       });
 
     const { InfoWindow } = await google.maps.importLibrary('maps');
@@ -185,7 +191,7 @@ mapPromise
   })
   .then(() => openInfoWindow())
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(infoWindowPromiseDeferred, error, promise);
   });
 
 /*******************************************************************************
@@ -198,7 +204,12 @@ const markerOwner = computed(() => rawMarkerOwner);
  * METHODS
  ******************************************************************************/
 const openInfoWindow = async (): Promise<void> => {
-  const infoWindow = await promise;
+  const infoWindow = await promise.catch(() => null);
+
+  if (infoWindow === null) {
+    // the setup failed and was already reported when the promise rejected
+    return;
+  }
 
   if (!infoWindow) {
     console.error('the info window instance is not defined');
@@ -231,7 +242,12 @@ watch(
 watch(
   () => props.position,
   async (value, oldValue) => {
-    const infoWindow = await promise;
+    const infoWindow = await promise.catch(() => null);
+
+    if (infoWindow === null) {
+      // the setup failed and was already reported when the promise rejected
+      return;
+    }
 
     if (!infoWindow) {
       console.error('the info window is not defined');
@@ -260,7 +276,12 @@ watch(
 watch(
   () => props.content,
   async (value, oldValue) => {
-    const infoWindow = await promise;
+    const infoWindow = await promise.catch(() => null);
+
+    if (infoWindow === null) {
+      // the setup failed and was already reported when the promise rejected
+      return;
+    }
 
     if (!infoWindow) {
       console.error('the info window is not defined');
@@ -285,7 +306,7 @@ onMounted(() => {
 });
 
 onUnmounted(async () => {
-  (await promise)?.close();
+  (await promise.catch(() => undefined))?.close();
   useDestroyPromisesOnUnmounted(props.infoWindowKey ?? $infoWindowPromise);
 });
 

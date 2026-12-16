@@ -10,6 +10,7 @@ import {
   type MockComponentConstructorWithHTML,
   polygonValues,
 } from './mocks/global.mock';
+import { describeSetupFailure } from './mocks/setup-failure';
 
 describe('PolygonShape component', () => {
   let Map: MockComponentConstructorWithHTML;
@@ -109,5 +110,23 @@ describe('PolygonShape component', () => {
     expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
       props.polygonKey,
     );
+  });
+});
+
+describe('PolygonShape component setup failure', () => {
+  describeSetupFailure({
+    component: Polygon,
+    template: '<div></div>',
+    exposedPromise: 'polygonShapePromise',
+    keyProp: 'polygonKey',
+    source: 'map',
+    watchedProps: {
+      paths: [
+        [
+          { lat: 1, lng: 1 },
+          { lat: 2, lng: 2 },
+        ],
+      ],
+    },
   });
 });

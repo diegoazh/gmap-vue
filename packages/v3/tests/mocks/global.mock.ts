@@ -19,10 +19,12 @@ export const autocompleteValues: {
   input?: unknown;
   options?: Record<string, unknown>;
   placeChanged?: () => void;
+  setComponentRestrictions: ReturnType<typeof vi.fn>;
 } = {
   input: undefined,
   options: undefined,
   placeChanged: undefined,
+  setComponentRestrictions: vi.fn(),
 };
 
 export const mapValues: {
@@ -63,8 +65,10 @@ export const circleValues: {
 
 export const clusterValues: {
   options?: Record<string, unknown>;
+  failWith?: Error;
 } = {
   options: undefined,
+  failWith: undefined,
 };
 
 export const drawingValues: {
@@ -111,6 +115,12 @@ export const polylineValues: {
   options: undefined,
 };
 
+export const rectangleValues: {
+  options?: Record<string, unknown>;
+} = {
+  options: undefined,
+};
+
 export const streetViewValues: {
   html?: HTMLElement;
   options?: Record<string, unknown>;
@@ -134,6 +144,7 @@ export const googleMock = {
       KmlLayer: MockComponentConstructorWithoutHTML;
       Polygon: MockComponentConstructorWithoutHTML;
       Polyline: MockComponentConstructorWithoutHTML;
+      Rectangle: MockComponentConstructorWithoutHTML;
       StreetViewPanorama: MockComponentConstructorWithHTML;
     } => ({
       Autocomplete: function (
@@ -143,6 +154,8 @@ export const googleMock = {
         autocompleteValues.input = html;
         autocompleteValues.options = options;
         this.getPlace = vi.fn().mockReturnValue(valueMocks.place);
+        this.setComponentRestrictions =
+          autocompleteValues.setComponentRestrictions;
         this.addListener = (name: string, cbk: () => void) => {
           if (name === 'place_changed') {
             autocompleteValues.placeChanged = cbk;
@@ -197,6 +210,7 @@ export const googleMock = {
           return undefined;
         };
         this.setMap = vi.fn();
+        this.setDrawingMode = vi.fn();
       },
       HeatmapLayer: function (options?: Record<string, unknown>) {
         heatmapValues.options = options;
@@ -236,6 +250,13 @@ export const googleMock = {
       },
       Polyline: function (options?: Record<string, unknown>) {
         polylineValues.options = options;
+        this.addListener = () => {
+          return undefined;
+        };
+        this.setMap = vi.fn();
+      },
+      Rectangle: function (options?: Record<string, unknown>) {
+        rectangleValues.options = options;
         this.addListener = () => {
           return undefined;
         };

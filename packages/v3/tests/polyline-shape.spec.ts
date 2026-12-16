@@ -10,6 +10,7 @@ import {
   type MockComponentConstructorWithHTML,
   polylineValues,
 } from './mocks/global.mock';
+import { describeSetupFailure } from './mocks/setup-failure';
 
 describe('PolygonShape component', () => {
   let Map: MockComponentConstructorWithHTML;
@@ -108,5 +109,21 @@ describe('PolygonShape component', () => {
     expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
       props.polylineKey,
     );
+  });
+});
+
+describe('PolylineShape component setup failure', () => {
+  describeSetupFailure({
+    component: Polyline,
+    template: '<div></div>',
+    exposedPromise: 'polylineShapePromise',
+    keyProp: 'polylineKey',
+    source: 'map',
+    watchedProps: {
+      path: [
+        { lat: 1, lng: 1 },
+        { lat: 2, lng: 2 },
+      ],
+    },
   });
 });
