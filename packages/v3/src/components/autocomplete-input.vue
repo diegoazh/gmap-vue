@@ -33,16 +33,14 @@ import {
   nearbyKey,
   readNearby,
 } from '@/composables/autocomplete-nearby';
-import type {
-  IAutoCompleteInputVueComponentProps,
-  IAutocompleteNearby,
-} from '@/interfaces';
+import type { IAutocompleteNearby } from '@/interfaces';
 import { $autocompletePromise } from '@/keys';
 import equal from 'fast-deep-equal';
 import { onMounted, onUnmounted, provide, useTemplateRef, watch } from 'vue';
 
 /**
  * Autocomplete component
+ * @deprecated Use `GmvPlaceAutocomplete`. Google recommends `PlaceAutocompleteElement` over the legacy `Autocomplete` widget. This component keeps working and there is no shutdown date.
  * @displayName GmvAutocomplete
  * @see [official guide](https://developers.google.com/maps/documentation/javascript/place-autocomplete)
  * @see [official reference](https://developers.google.com/maps/documentation/javascript/reference/places-widget#Autocomplete)
@@ -350,8 +348,7 @@ onMounted(() => {
 
       // `options` keeps its precedence at creation, so `options.bounds` wins
       // over `nearby` and `bounds` until one of them changes.
-      const autocompleteOptions: IAutoCompleteInputVueComponentProps &
-        Record<string, unknown> = {
+      const autocompleteOptions: Record<string, unknown> = {
         ...propsValues,
         ...props.options,
       };

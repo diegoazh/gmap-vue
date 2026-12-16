@@ -43,6 +43,82 @@ export const circleBoundsValues: {
   created: Record<string, unknown>[];
 } = { created: [] };
 
+/**
+ * The mocked `google.maps.places.PlaceAutocompleteElement`. The real one is a
+ * custom element with a closed shadow root and a property per option; the mock
+ * is a `gmp-place-autocomplete` element with the same properties.
+ */
+export const placeAutocompleteValues: {
+  options?: Record<string, unknown>;
+  element?: HTMLElement & Record<string, unknown>;
+  /** every property that was set on the element, in order, after creation */
+  sets: [string, unknown][];
+  /** the property whose setter throws, like Google does with an invalid value */
+  throwOn?: string;
+  /** the places that `toPlace()` returned */
+  places: {
+    id: string;
+    fetchFields: ReturnType<typeof vi.fn>;
+  }[];
+  /** what `fetchFields` does, `undefined` resolves with the place */
+  fetchFields?: (request: { fields: string[] }) => Promise<unknown>;
+} = { sets: [], places: [] };
+
+export const PLACE_AUTOCOMPLETE_MOCK_KEYS = [
+  'locationBias',
+  'locationRestriction',
+  'includedRegionCodes',
+  'includedPrimaryTypes',
+  'requestedLanguage',
+  'requestedRegion',
+  'origin',
+  'unitSystem',
+  'placeholder',
+  'name',
+  'description',
+  'maxlength',
+  'disabled',
+  'readonly',
+  'noClearButton',
+  'noInputIcon',
+  'futureOpeningBusinessesIncluded',
+  'pureServiceAreaBusinessesIncluded',
+];
+
+/**
+ * Vue renders the tag, so the mock is a real custom element, like Google's:
+ * `document.createElement` and `new` give the same class, with a property per
+ * option that records what is set and can throw like Google's setters.
+ */
+export class PlaceAutocompleteMockElement extends HTMLElement {
+  constructor(options?: Record<string, unknown>) {
+    super();
+    const store: Record<string, unknown> = { ...options };
+    placeAutocompleteValues.options = options;
+    placeAutocompleteValues.element = this as HTMLElement &
+      Record<string, unknown>;
+    placeAutocompleteValues.sets = [];
+
+    for (const key of PLACE_AUTOCOMPLETE_MOCK_KEYS) {
+      Object.defineProperty(this, key, {
+        configurable: true,
+        get: () => store[key] ?? null,
+        set: (value: unknown) => {
+          if (placeAutocompleteValues.throwOn === key) {
+            throw new Error(`invalid value for ${key}`);
+          }
+          store[key] = value;
+          placeAutocompleteValues.sets.push([key, value]);
+        },
+      });
+    }
+  }
+}
+
+if (!customElements.get('gmp-place-autocomplete')) {
+  customElements.define('gmp-place-autocomplete', PlaceAutocompleteMockElement);
+}
+
 export const mapValues: {
   input?: unknown;
   options?: Record<string, unknown>;
@@ -154,6 +230,7 @@ export const googleMock = {
       _name?: string,
     ): {
       Autocomplete: MockComponentConstructorWithHTML;
+      PlaceAutocompleteElement: typeof PlaceAutocompleteMockElement;
       Map: MockComponentConstructorWithHTML;
       AdvancedMarkerElement: MockComponentConstructorWithoutHTML;
       Circle: MockComponentConstructorWithoutHTML;
@@ -183,6 +260,7 @@ export const googleMock = {
           }
         };
       },
+      PlaceAutocompleteElement: PlaceAutocompleteMockElement,
       Map: function (html?: HTMLElement, options?: Record<string, unknown>) {
         mapValues.input = html;
         mapValues.options = options;

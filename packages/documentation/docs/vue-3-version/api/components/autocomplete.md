@@ -13,6 +13,12 @@ sidebar_label: Autocomplete
 
 :::
 
+:::warning Deprecated in favour of `GmvPlaceAutocomplete`
+Google recommends `PlaceAutocompleteElement` over the legacy Places Autocomplete widget that this component wraps. For new code, use [`GmvPlaceAutocomplete`](/docs/vue-3-version/api/components/place-autocomplete), which has a section to [migrate from `GmvAutocomplete`](/docs/vue-3-version/guide/components/place-autocomplete#migrate-from-gmvautocomplete).
+
+`GmvAutocomplete` keeps working and it does not change: there is no console warning, and Google has not announced a shutdown date for the legacy widget. If you need your own input (a `slot` or `slotRef`), stay on `GmvAutocomplete` for now, because the new element creates its own input.
+:::
+
 `GmvAutocomplete` wraps the Google Maps Places Autocomplete widget. It creates a `google.maps.places.Autocomplete` instance for an input element and emits the selected `PlaceResult` through `place_changed`.
 
 The component is exported as `Autocomplete` from `@gmap-vue/v3/components` and registered by the plugin as `GmvAutocomplete`.
@@ -41,6 +47,10 @@ export interface IAutocompleteNearby {
   radius: number; // metres, a finite number greater than 0
 }
 
+/**
+ * @deprecated Use `IPlaceAutocompleteVueComponentProps` with `GmvPlaceAutocomplete`.
+ * It keeps working and there is no shutdown date.
+ */
 export interface IAutoCompleteInputVueComponentProps {
   bounds?: google.maps.LatLngBounds | google.maps.LatLngBoundsLiteral;
   nearby?: IAutocompleteNearby;

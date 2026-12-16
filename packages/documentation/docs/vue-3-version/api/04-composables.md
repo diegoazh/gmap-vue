@@ -286,6 +286,44 @@ export function useAutocompletePromise(
 }
 ```
 
+## `usePlaceAutocompletePromise`
+
+This composable returns a promise that resolves to the underlying `google.maps.places.PlaceAutocompleteElement` for a `GmvPlaceAutocomplete` component.
+
+For one component, you can call it without arguments. For multiple simultaneously mounted components, use a unique key for each instance and pass the same key to the component's `place-autocomplete-key` prop. Without a key the composable returns the first one that is mounted at that moment (the next one takes its place when it is unmounted), and every component still acts on its own element.
+
+```vue title="PlaceAutocompletePromiseExample.vue" showLineNumbers
+<script setup lang="ts">
+import { usePlaceAutocompletePromise } from "@gmap-vue/v3/composables";
+
+const placeAutocompleteKey = "header-search";
+const placeAutocompletePromise = usePlaceAutocompletePromise(placeAutocompleteKey);
+
+async function clearText() {
+  const element = await placeAutocompletePromise;
+
+  if (element) {
+    element.value = "";
+  }
+}
+</script>
+
+<template>
+  <GmvPlaceAutocomplete :place-autocomplete-key="placeAutocompleteKey" placeholder="Search" />
+  <button @click="clearText">Clear</button>
+</template>
+```
+
+```ts title="How to use it" showLineNumbers
+export function usePlaceAutocompletePromise(
+  key:
+    | string
+    | InjectionKey<Promise<google.maps.places.PlaceAutocompleteElement | undefined>> = $placeAutocompletePromise,
+): Promise<google.maps.places.PlaceAutocompleteElement | undefined> {
+  return usePromise<google.maps.places.PlaceAutocompleteElement>(key);
+}
+```
+
 ## `useStreetViewPanoramaPromise`
 
 This composable returns a promise that resolves to the underlying `google.maps.StreetViewPanorama` instance for a `GmvStreetViewPanorama` component.

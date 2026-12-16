@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createApp } from 'vue';
 import type { IGmapVuePluginOptions } from '../src/interfaces';
 import * as main from '../src/main';
 
@@ -36,5 +37,20 @@ describe('main.ts module', () => {
     expect(main.utilities.getGoogleMapsAPI).toBeTypeOf('function');
     expect(installFn).toBeTypeOf('function');
     expect(globalRecord.GoogleMapsApi).toBeUndefined();
+  });
+
+  it('should register GmvPlaceAutocomplete next to GmvAutocomplete', () => {
+    // arrange
+    const app = createApp({});
+
+    // act
+    app.use(main.createGmapVuePlugin({ load: { key: 'abc' } }));
+
+    // assert
+    expect(app.component('GmvPlaceAutocomplete')).toBeDefined();
+    expect(app.component('GmvAutocomplete')).toBeDefined();
+    expect(app.component('GmvPlaceAutocomplete')).not.toBe(
+      app.component('GmvAutocomplete'),
+    );
   });
 });

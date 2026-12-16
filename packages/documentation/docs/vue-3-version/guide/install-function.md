@@ -53,7 +53,7 @@ Common global names include:
 - `GmvMap`
 - `GmvMarker`
 - `GmvInfoWindow`
-- `GmvAutocomplete`
+- `GmvAutocomplete` (deprecated) and `GmvPlaceAutocomplete`
 - `GmvCircle`, `GmvPolygon`, `GmvPolyline`, `GmvRectangle`
 - `GmvHeatmapLayer`, `GmvKmlLayer`, `GmvStreetViewPanorama`
 - `GmvCluster`

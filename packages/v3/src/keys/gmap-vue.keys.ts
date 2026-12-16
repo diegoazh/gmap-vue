@@ -12,6 +12,11 @@ export const $recyclePrefix = '__gmc__';
 export const $autocompletePromise = Symbol(
   'autocompletePromise',
 ) as InjectionKey<Promise<google.maps.places.Autocomplete | undefined>>;
+export const $placeAutocompletePromise = Symbol(
+  'placeAutocompletePromise',
+) as InjectionKey<
+  Promise<google.maps.places.PlaceAutocompleteElement | undefined>
+>;
 export const $mapPromise = Symbol('mapPromise') as InjectionKey<
   Promise<google.maps.Map | undefined>
 >;

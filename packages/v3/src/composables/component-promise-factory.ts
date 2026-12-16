@@ -14,6 +14,7 @@ import {
   $kmlLayerPromise,
   $mapPromise,
   $markerPromise,
+  $placeAutocompletePromise,
   $polygonShapePromise,
   $polylineShapePromise,
   $rectangleShapePromise,
@@ -293,6 +294,23 @@ export function useDestroyPromisesOnUnmounted<T>(
   }
 
   releaseKey(key);
+}
+
+/**
+ * This function returns a promise, when it is resolved returns the Google Maps PlaceAutocompleteElement instance
+ *
+ * @param  {string} key - the placeAutocompleteKey prop of the component
+ * @returns {Promise}
+ * @public
+ */
+export function usePlaceAutocompletePromise(
+  key:
+    | string
+    | InjectionKey<
+        Promise<google.maps.places.PlaceAutocompleteElement | undefined>
+      > = $placeAutocompletePromise,
+): Promise<google.maps.places.PlaceAutocompleteElement | undefined> {
+  return usePromise<google.maps.places.PlaceAutocompleteElement>(key);
 }
 
 /**

@@ -30,6 +30,18 @@ export function hasBeenReported(error: unknown): boolean {
 }
 
 /**
+ * An `Error` for any reason: an Error is returned as it is, other reasons are
+ * wrapped in an Error that keeps them as `cause`.
+ *
+ * @internal
+ */
+export function toError(reason: unknown): Error {
+  return reason instanceof Error
+    ? reason
+    : Object.assign(new Error(String(reason)), { cause: reason });
+}
+
+/**
  * Settles the promise of a component when its setup fails: rejects with the
  * original error. A reason that is not an Error is wrapped in an Error that
  * keeps it as `cause`.
@@ -50,10 +62,7 @@ export function rejectComponentPromise<T>(
   promise?: Promise<T | undefined>,
   reportGlobally = false,
 ): void {
-  const error =
-    reason instanceof Error
-      ? reason
-      : Object.assign(new Error(String(reason)), { cause: reason });
+  const error = toError(reason);
 
   if (reportedFailures.has(error)) {
     promise?.catch(() => undefined);

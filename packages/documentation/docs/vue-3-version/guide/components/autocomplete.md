@@ -6,6 +6,12 @@ sidebar_label: Autocomplete
 
 # Autocomplete
 
+:::warning Deprecated in favour of `GmvPlaceAutocomplete`
+Google recommends `PlaceAutocompleteElement` over the legacy Places Autocomplete widget that this component wraps. For new code, use [`GmvPlaceAutocomplete`](./place-autocomplete.md), which has a section to [migrate from `GmvAutocomplete`](./place-autocomplete.md#migrate-from-gmvautocomplete).
+
+`GmvAutocomplete` keeps working and it does not change: there is no console warning, and Google has not announced a shutdown date for the legacy widget. If you need your own input (a `slot` or `slotRef`), stay on `GmvAutocomplete` for now, because the new element creates its own input.
+:::
+
 `GmvAutocomplete` wraps the Google Maps Places Autocomplete widget. It renders an input, creates a `google.maps.places.Autocomplete` instance, and emits the selected `PlaceResult` through `place_changed`.
 
 The component is exported as `Autocomplete` from `@gmap-vue/v3/components` and registered by the plugin as `GmvAutocomplete`.

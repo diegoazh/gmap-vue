@@ -7,6 +7,7 @@ import type {
   KmlLayer,
   MapLayer,
   Marker,
+  PlaceAutocomplete,
   Polygon,
   Polyline,
   Rectangle,
@@ -42,7 +43,11 @@ declare module 'vue' {
     GmvMarker: typeof Marker;
     GmvInfoWindow: typeof InfoWindow;
     GmvKmlLayer: typeof KmlLayer;
+    /**
+     * @deprecated Use `GmvPlaceAutocomplete`. Google recommends `PlaceAutocompleteElement`; `GmvAutocomplete` keeps working and there is no shutdown date.
+     */
     GmvAutocomplete: typeof Autocomplete;
+    GmvPlaceAutocomplete: typeof PlaceAutocomplete;
     GmvStreetViewPanorama: typeof StreetViewPanorama;
     GmvHeatmapLayer: typeof HeatmapLayer;
     GmvCircle: typeof Circle;
@@ -199,6 +204,12 @@ const createGmapVuePlugin = (
         'GmvAutocomplete',
         defineAsyncComponent(
           () => import('./components/autocomplete-input.vue'),
+        ),
+      )
+      .component(
+        'GmvPlaceAutocomplete',
+        defineAsyncComponent(
+          () => import('./components/place-autocomplete.vue'),
         ),
       )
       .component(

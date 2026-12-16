@@ -129,6 +129,10 @@ export interface IAutocompleteNearby {
 /**
  * Autocomplete input Google Maps properties documentation
  *
+ * @deprecated Use {@link IPlaceAutocompleteVueComponentProps} with `GmvPlaceAutocomplete`.
+ * Google recommends `PlaceAutocompleteElement` over the legacy `Autocomplete` widget.
+ * `GmvAutocomplete` keeps working and there is no shutdown date.
+ *
  * @see https://developers.google.com/maps/documentation/javascript/reference/places-widget#AutocompleteOptions.bounds
  * @see https://developers.google.com/maps/documentation/javascript/reference/places-widget#AutocompleteOptions.componentRestrictions
  * @see https://developers.google.com/maps/documentation/javascript/reference/places-widget#AutocompleteOptions.fields
@@ -171,6 +175,60 @@ export interface IAutoCompleteInputVueComponentProps {
 
 export interface IAutoCompleteInputVueComponentExpose {
   autocompleteInstance: google.maps.places.Autocomplete | undefined;
+}
+
+/**
+ * Place autocomplete element Google Maps properties documentation
+ *
+ * @see https://developers.google.com/maps/documentation/javascript/reference/places-widget#PlaceAutocompleteElement
+ */
+export interface IPlaceAutocompleteVueComponentProps {
+  /**
+   * A soft boundary to bias the search. It accepts what Google accepts, so
+   * `{ center, radius }` (a circle, the radius in metres, up to 50000) works.
+   */
+  locationBias?: google.maps.places.LocationBias;
+  /**
+   * A rectangle that limits the search. It wins over `locationBias`.
+   */
+  locationRestriction?: google.maps.places.LocationRestriction;
+  /** Up to 15 CLDR two-character region codes */
+  includedRegionCodes?: string[];
+  /** Up to 5 primary place types */
+  includedPrimaryTypes?: string[];
+  requestedLanguage?: string;
+  requestedRegion?: string;
+  origin?:
+    | google.maps.LatLng
+    | google.maps.LatLngLiteral
+    | google.maps.LatLngAltitude
+    | google.maps.LatLngAltitudeLiteral;
+  unitSystem?: google.maps.UnitSystem;
+  placeholder?: string;
+  name?: string;
+  description?: string;
+  maxlength?: number;
+  disabled?: boolean;
+  readonly?: boolean;
+  noClearButton?: boolean;
+  noInputIcon?: boolean;
+  futureOpeningBusinessesIncluded?: boolean;
+  pureServiceAreaBusinessesIncluded?: boolean;
+  /**
+   * The Place fields to fetch before `select` is emitted. Without it no
+   * request is made and the place has only its id.
+   *
+   * @see https://developers.google.com/maps/documentation/javascript/reference/place#Place.fetchFields
+   */
+  fields?: string[];
+  placeAutocompleteKey?: string;
+  options?: Record<string, unknown>;
+}
+
+export interface IPlaceAutocompleteVueComponentExpose {
+  placeAutocompletePromise: Promise<
+    google.maps.places.PlaceAutocompleteElement | undefined
+  >;
 }
 
 /**

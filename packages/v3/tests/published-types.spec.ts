@@ -29,13 +29,18 @@ function consumerSubpathSource(subpath: string): string {
 }
 
 const ANY_ASSERTIONS_SOURCE = `
-import { inject, type ComponentCustomProperties } from 'vue';
+import { inject, type ComponentCustomProperties, type InjectionKey } from 'vue';
 import '${PACKAGE_NAME}';
 import { $gmapApiPromiseLazy } from '${PACKAGE_NAME}/keys';
 import { googleMapsApiInitializer } from '${PACKAGE_NAME}/composables';
+import { PlaceAutocomplete } from '${PACKAGE_NAME}/components';
+import { usePlaceAutocompletePromise } from '${PACKAGE_NAME}/composables';
+import { $placeAutocompletePromise } from '${PACKAGE_NAME}/keys';
 import type {
   IAutoCompleteInputVueComponentProps,
   IAutocompleteNearby,
+  IPlaceAutocompleteVueComponentExpose,
+  IPlaceAutocompleteVueComponentProps,
   IGmapVueElementOptions,
   ILoadPluginOptions,
   IVueProp,
@@ -96,6 +101,39 @@ export type NearbyChecks = [
   Assert<Extends<IAutocompleteNearby['center'], google.maps.LatLng | google.maps.LatLngLiteral>>,
   Assert<Extends<google.maps.LatLngLiteral, IAutocompleteNearby['center']>>,
   Assert<Extends<IAutocompleteNearby['radius'], number>>,
+];
+
+// GmvPlaceAutocomplete: component, props, exposed promise, composable and key
+type PlaceElement = google.maps.places.PlaceAutocompleteElement;
+type PlaceProps = InstanceType<typeof PlaceAutocomplete>['$props'];
+type PlaceSelectHandler = NonNullable<PlaceProps['onSelect']>;
+type PlaceErrorHandler = NonNullable<PlaceProps['onError']>;
+type PlacePromise = Promise<PlaceElement | undefined>;
+type PlaceKeyPromise =
+  typeof $placeAutocompletePromise extends InjectionKey<infer T> ? T : never;
+
+export type PlaceAutocompleteChecks = [
+  Assert<NotAny<typeof PlaceAutocomplete>>,
+  Assert<NotAny<PlaceProps>>,
+  Assert<NotAny<IPlaceAutocompleteVueComponentProps>>,
+  // locationBias takes the same object as nearby, locationRestriction a rectangle
+  Assert<Extends<IAutocompleteNearby, NonNullable<IPlaceAutocompleteVueComponentProps['locationBias']>>>,
+  Assert<Extends<google.maps.LatLngBoundsLiteral, NonNullable<IPlaceAutocompleteVueComponentProps['locationRestriction']>>>,
+  Assert<Extends<NonNullable<PlaceProps['locationBias']>, NonNullable<IPlaceAutocompleteVueComponentProps['locationBias']>>>,
+  Assert<Extends<NonNullable<PlaceProps['includedRegionCodes']>, string[]>>,
+  // the events are typed
+  Assert<NotAny<PlaceSelectHandler>>,
+  Assert<Extends<Parameters<PlaceSelectHandler>[0], google.maps.places.Place>>,
+  Assert<Extends<Event, Parameters<PlaceErrorHandler>[0]>>,
+  Assert<Extends<Error, Parameters<PlaceErrorHandler>[0]>>,
+  // the exposed promise, the composable and the key
+  Assert<NotAny<IPlaceAutocompleteVueComponentExpose['placeAutocompletePromise']>>,
+  Assert<Extends<IPlaceAutocompleteVueComponentExpose['placeAutocompletePromise'], PlacePromise>>,
+  Assert<NotAny<ReturnType<typeof usePlaceAutocompletePromise>>>,
+  Assert<Extends<ReturnType<typeof usePlaceAutocompletePromise>, PlacePromise>>,
+  Assert<Extends<PlacePromise, ReturnType<typeof usePlaceAutocompletePromise>>>,
+  Assert<NotAny<PlaceKeyPromise>>,
+  Assert<Extends<PlaceKeyPromise, PlacePromise>>,
 ];
 
 // googleMapsApiInitializer

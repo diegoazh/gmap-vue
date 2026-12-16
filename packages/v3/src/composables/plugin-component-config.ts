@@ -1,3 +1,4 @@
+import { PLACE_AUTOCOMPLETE_OPTION_KEYS } from '@/composables/place-autocomplete';
 import type {
   TPluginComponentConfig,
   TPluginComponentNames,
@@ -115,6 +116,16 @@ const componentConfigs: TPluginComponentConfig = {
     events: {
       auto: [],
       manual: ['place_changed'],
+    },
+  },
+  GmvPlaceAutocomplete: {
+    // every Google option is applied by the component, see place-autocomplete.ts
+    noBind: [...PLACE_AUTOCOMPLETE_OPTION_KEYS],
+    twoWay: [],
+    trackProperties: {},
+    events: {
+      auto: [],
+      manual: ['select', 'error'],
     },
   },
   GmvKmlLayer: {
