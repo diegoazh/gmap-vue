@@ -32,17 +32,6 @@ issueConfigs:
   - "Versions"
   - "Package manager"
   - "Plugin version"
-- content:
-# Example 4: vulnerability
-  - "Vulnerability type"
-  - "Vulnerability place"
-  - "How do you found it?"
-  - "How do you think that it can be fixed? (optional)"
-  - "Os"
-  - "Mobile"
-  - "Versions"
-  - "Package manager"
-  - "Plugin version"
 # Optional configuration:
 #
 # whether the keywords are case-insensitive
