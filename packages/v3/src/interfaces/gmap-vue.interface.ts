@@ -91,7 +91,7 @@ export type TGoogleMapsConstructor = new (...args: unknown[]) => unknown;
 
 export interface IGmapVueElementOptions {
   mappedProps: Omit<ISinglePluginComponentConfig, 'events'>;
-  props: Record<string, IVueProp>;
+  props?: Record<string, IVueProp>;
   events: string[];
   name: string;
   ctr: () => TGoogleMapsConstructor;
@@ -226,8 +226,10 @@ export interface IMarkerClusterVueComponentExpose {
  * @see https://developers.google.com/maps/documentation/javascript/reference/drawing#DrawingManagerOptions.polylineOptions
  * @see https://developers.google.com/maps/documentation/javascript/reference/drawing#DrawingManagerOptions.rectangleOptions
  */
-export interface IDrawingManagerVueComponentProps
-  extends Omit<google.maps.drawing.DrawingManagerOptions, 'map'> {
+export interface IDrawingManagerVueComponentProps extends Omit<
+  google.maps.drawing.DrawingManagerOptions,
+  'map'
+> {
   circleOptions?: google.maps.CircleOptions;
   drawingControl?: boolean;
   drawingControlOptions?: google.maps.drawing.DrawingControlOptions;

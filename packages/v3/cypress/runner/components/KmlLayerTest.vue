@@ -20,8 +20,12 @@
 </template>
 
 <script setup lang="ts">
-import { useKmlPromise } from '../../../dist/composables.es';
+import type { useKmlPromise as TUseKmlPromise } from '@/composables';
+import { useKmlPromise as useKmlPromiseFromDist } from '../../../dist/composables.es';
 import { nextTick, onMounted } from 'vue';
+
+// The bundle in dist ships without declarations, so give it the source type.
+const useKmlPromise = useKmlPromiseFromDist as typeof TUseKmlPromise;
 
 type KmlLayerWindow = Window & {
   __gmvKmlLayerDebug__?: {

@@ -29,7 +29,55 @@ allowBuilds:
   esbuild: true
   fsevents: false
   highlight.js: false
-# Pin the newest browserslist transitive to the latest version that satisfies
-# the minimum-release-age policy while dependency CI catches up.
+
+# Security: pull a patched version where the parent range already allows it
+# but resolution keeps the vulnerable one. Scoped by vulnerable range so no
+# other dependent is moved to a different major.
 overrides:
-  electron-to-chromium: 1.5.372
+  # postcss-colormin and postcss-minify-gradients allow ^2.9.3 but resolve 2.9.3.
+  "colord@<2.9.4": "^2.9.4"
+  # cypress > @cypress/request pins qs to ~6.14.x; the patch is in 6.16.1+.
+  "qs@>=6.14.0 <6.16.1": "^6.16.1"
+  # @microsoft/api-extractor and @rushstack/node-core-library pin semver ~7.7.4.
+  "semver@>=7.0.0 <7.8.6": "^7.8.6"
+  # Dev-tooling only: the parents below pin glob majors that are flagged and
+  # have no release that updates them. Each override is scoped to its parent
+  # and only touches the glob entry points that parent calls:
+  #   stylus calls glob.sync() when resolving globbed @import (no new stylus).
+  #   js-beautify calls globSync()/hasMagic() only from its CLI (cli.js).
+  "stylus>glob": "^15.0.5"
+  "js-beautify>glob": "^15.0.5"
+  # eslint 8 > file-entry-cache > flat-cache@3 > rimraf@3 only calls
+  # rimraf.sync(file, { glob: false }) when an eslint --cache is destroyed.
+  "flat-cache@3>rimraf": "^6.1.5"
+  # vite-plugin-dts@4 > @vue/language-core@2 pins minimatch 9; its only call is
+  # the named export minimatch(name, pattern) in template codegen, which both
+  # majors provide. No vite-plugin-dts 4.x release moves off language-core 2.
+  "@vue/language-core>minimatch": "^11.0.13"
+  # js-beautify > editorconfig@3 pins minimatch ~10.2; it only constructs
+  # Minimatch and calls escape(), both present in minimatch 11. CLI-only path.
+  "editorconfig>minimatch": "^11.0.13"
+  # Docusaurus 3.10.2 bundler tooling. copy-webpack-plugin@11 and
+  # css-minimizer-webpack-plugin@5 pin serialize-javascript ^6; their current
+  # majors already use ^7 with the same serialize(obj, options) call.
+  "copy-webpack-plugin>serialize-javascript": "^7.1.5"
+  "css-minimizer-webpack-plugin>serialize-javascript": "^7.1.5"
+  # docusaurus start only (webpack-dev-server > sockjs, a legacy transport that
+  # webpack-dev-server 5 does not use by default). sockjs@0.3.24 has no newer
+  # release; websocket-driver 0.8.x and uuid 11 keep the calls it makes.
+  "sockjs>websocket-driver": "^0.8.3"
+  "faye-websocket>websocket-driver": "^0.8.3"
+  "sockjs>uuid": "^11.1.1"
+  # @docusaurus/core only imports tinypool when future.faster.ssgWorkerThreads
+  # is enabled (off in this site) and the page count is high enough.
+  "@docusaurus/core>tinypool": "^2.2.0"
+  # css-select 4/5, cheerio-select and svgo 3 pin css-what ^6 (selector
+  # parsing for svgo/cheerio during the docs build). css-what 8 was checked
+  # with a selector and svgo battery against 6.2.2: identical results.
+  "css-select>css-what": "^8.1.0"
+  "cheerio-select>css-what": "^8.1.0"
+  "svgo>css-what": "^8.1.0"
+  # v2 build only: rollup-plugin-copy@3.5.0 (latest) > globby@10 > glob@7.
+  # globby@10 uses glob only for glob.hasMagic(pattern, options); fast-glob
+  # does the matching. The v2 build copies src/components/* through it.
+  "globby@10>glob": "^15.0.5"

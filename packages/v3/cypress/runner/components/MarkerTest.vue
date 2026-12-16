@@ -46,8 +46,12 @@
 </template>
 
 <script setup lang="ts">
-import { useMarkerPromise } from '../../../dist/composables.es';
+import type { useMarkerPromise as TUseMarkerPromise } from '@/composables';
+import { useMarkerPromise as useMarkerPromiseFromDist } from '../../../dist/composables.es';
 import { computed, nextTick, onMounted, ref } from 'vue';
+
+// The bundle in dist ships without declarations, so give it the source type.
+const useMarkerPromise = useMarkerPromiseFromDist as typeof TUseMarkerPromise;
 
 type MapMarkersWindow = Window & {
   __mapMarkers__?: google.maps.marker.AdvancedMarkerElement[];

@@ -30,13 +30,13 @@ function installGoogleDebugHooks(win: CypressAutocompleteWindow) {
 
   const originalError = win.console.error.bind(win.console);
   win.console.error = (...args: unknown[]) => {
-    googleDebug.consoleErrors.push(String(args.join(' ')));
+    googleDebug.consoleErrors.push(args.join(' '));
     originalError(...args);
   };
 
   const originalWarn = win.console.warn.bind(win.console);
   win.console.warn = (...args: unknown[]) => {
-    googleDebug.consoleWarnings.push(String(args.join(' ')));
+    googleDebug.consoleWarnings.push(args.join(' '));
     originalWarn(...args);
   };
 }
@@ -97,14 +97,14 @@ describe('AutocompleteInput component', () => {
 
     cy.visit('/', {
       onBeforeLoad(win) {
-        installGoogleDebugHooks(win as CypressAutocompleteWindow);
+        installGoogleDebugHooks(win);
       },
     });
     cy.get('button[name=autocomplete]').click();
     cy.get('.gmv-map').should('exist');
     cy.get('.gm-style').should('be.visible');
     cy.window().should((win) => {
-      assertNoGoogleMapsConfigurationError(win as CypressAutocompleteWindow);
+      assertNoGoogleMapsConfigurationError(win);
     });
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(500);
@@ -122,7 +122,7 @@ describe('AutocompleteInput component', () => {
     // character and return suggestions before the next one is typed.
     cy.get('input').type(search, { delay: 100 });
     cy.window().should((win) => {
-      assertNoGoogleMapsConfigurationError(win as CypressAutocompleteWindow);
+      assertNoGoogleMapsConfigurationError(win);
     });
     // Increased timeout: on CI the Places API response can take longer than 4 s
     cy.get('.pac-item', { timeout: 10000 }).first().click();

@@ -121,8 +121,7 @@ export interface IGmvSharedComposables {
     _delayedResizeCallback: () => Promise<void>;
   };
   useGoogleMapsApiPromiseLazy: () =>
-    | Promise<TGlobalGoogleObject | undefined>
-    | undefined;
+    Promise<TGlobalGoogleObject | undefined> | undefined;
   useStreetViewPanoramaPromise: () => Promise<
     google.maps.StreetViewPanorama | undefined
   >;

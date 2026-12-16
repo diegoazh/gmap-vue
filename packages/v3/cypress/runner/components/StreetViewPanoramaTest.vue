@@ -26,8 +26,8 @@
         <strong>Change booth:</strong>
         <button
           @click="
-            (pov.pitch = Math.random() * 180 - 90),
-              (pov.heading = Math.random() * 360)
+            ((pov.pitch = Math.random() * 180 - 90),
+            (pov.heading = Math.random() * 360))
           "
         >
           Change Both

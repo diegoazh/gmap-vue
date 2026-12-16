@@ -176,11 +176,14 @@ const emits = defineEmits<{
  * @internal
  */
 function defineMapKey(): string {
-  return props.mapKey
-    ? props.mapKey
-    : props.options?.recycle
-      ? (props.options.recycle as string)
-      : '';
+  // an empty mapKey is ignored on purpose, so `??` would change the result
+  const mapKey = props.mapKey ?? '';
+
+  if (mapKey !== '') {
+    return mapKey;
+  }
+
+  return props.options?.recycle ? (props.options.recycle as string) : '';
 }
 
 /**
@@ -262,9 +265,11 @@ const finalLat = computed(() => {
     return;
   }
 
+  /* eslint-disable @typescript-eslint/unbound-method -- false positive: the typeof check narrows the else branch to a number, and the call is `props.center.lat()` on its own object */
   return typeof props.center.lat === 'function'
     ? props.center.lat()
     : props.center.lat;
+  /* eslint-enable @typescript-eslint/unbound-method */
 });
 const finalLng = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -273,9 +278,11 @@ const finalLng = computed(() => {
     return;
   }
 
+  /* eslint-disable @typescript-eslint/unbound-method -- false positive: the typeof check narrows the else branch to a number, and the call is `props.center.lng()` on its own object */
   return typeof props.center.lng === 'function'
     ? props.center.lng()
     : props.center.lng;
+  /* eslint-enable @typescript-eslint/unbound-method */
 });
 const finalLatLng = computed(
   () =>

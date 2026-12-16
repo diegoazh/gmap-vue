@@ -81,9 +81,8 @@ describe('runtime hardening', () => {
 
   test('keeps component composable reads scoped to the app that owns the component', async () => {
     const { createGmapVuePlugin } = await import('../src/main');
-    const { usePluginOptions } = await import(
-      '../src/composables/promise-lazy-builder'
-    );
+    const { usePluginOptions } =
+      await import('../src/composables/promise-lazy-builder');
     let firstAppOptions: IGmapVuePluginOptions | undefined;
     let firstApp: App<Element> | undefined;
 
@@ -121,9 +120,8 @@ describe('runtime hardening', () => {
 
   test('keeps deprecated module-level plugin options compatible with the latest install', async () => {
     const { createGmapVuePlugin } = await import('../src/main');
-    const { usePluginOptions } = await import(
-      '../src/composables/promise-lazy-builder'
-    );
+    const { usePluginOptions } =
+      await import('../src/composables/promise-lazy-builder');
     const firstApp = createApp({});
     const secondApp = createApp({});
 
@@ -138,9 +136,8 @@ describe('runtime hardening', () => {
 
   test('settles the lazy Google Maps API promise safely when window is unavailable', async () => {
     vi.stubGlobal('window', undefined);
-    const { usePromiseLazyBuilderFn } = await import(
-      '../src/composables/promise-lazy-builder'
-    );
+    const { usePromiseLazyBuilderFn } =
+      await import('../src/composables/promise-lazy-builder');
     const mapsState = { isReady: false };
     const initializer = vi.fn();
     const lazy = usePromiseLazyBuilderFn(
@@ -155,9 +152,8 @@ describe('runtime hardening', () => {
 
   test('google maps initializer returns without throwing when document is unavailable', async () => {
     vi.stubGlobal('document', undefined);
-    const { googleMapsApiInitializer } = await import(
-      '../src/composables/google-maps-api-initializer'
-    );
+    const { googleMapsApiInitializer } =
+      await import('../src/composables/google-maps-api-initializer');
 
     expect(() => {
       googleMapsApiInitializer({ key: 'abc' });
@@ -169,9 +165,8 @@ describe('runtime hardening', () => {
     vi.stubGlobal('google', { maps: {} } satisfies TGlobalGoogleObject);
     const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
     const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
-    const { usePromiseLazyBuilderFn } = await import(
-      '../src/composables/promise-lazy-builder'
-    );
+    const { usePromiseLazyBuilderFn } =
+      await import('../src/composables/promise-lazy-builder');
     const lazy = usePromiseLazyBuilderFn(vi.fn(), { isReady: false })({
       dynamicLoad: true,
     });
@@ -188,9 +183,8 @@ describe('runtime hardening', () => {
     vi.useFakeTimers();
     vi.stubGlobal('google', { maps: {} } satisfies TGlobalGoogleObject);
     const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
-    const { usePromiseLazyBuilderFn } = await import(
-      '../src/composables/promise-lazy-builder'
-    );
+    const { usePromiseLazyBuilderFn } =
+      await import('../src/composables/promise-lazy-builder');
     const firstState = { isReady: false };
     const secondState = { isReady: false };
     const firstLazy = usePromiseLazyBuilderFn(

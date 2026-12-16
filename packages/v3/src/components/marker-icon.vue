@@ -99,8 +99,7 @@ if (!mapPromise) {
 const clusterPromise = props.clusterKey
   ? useClusterPromise(props.clusterKey)
   : (findParentInstanceByName('cluster-icon')?.exposed?.clusterPromise as
-      | Promise<MarkerClusterer | undefined>
-      | undefined);
+      Promise<MarkerClusterer | undefined> | undefined);
 
 /*******************************************************************************
  * PROVIDE
@@ -166,7 +165,15 @@ mapPromise
     marker.addListener('dragend', (event: google.maps.MapMouseEvent) => {
       emits('dragend', event);
 
-      const newPosition = marker.position;
+      // `lat`/`lng` are numbers on literals and `lat()`/`lng()` methods on
+      // `LatLng`; newer typings declare them as getters only.
+      const newPosition = marker.position as
+        | {
+            lat: number | (() => number);
+            lng: number | (() => number);
+          }
+        | null
+        | undefined;
       /**
        * An event to detect when a position changes
        * @property {Object} position Object with lat and lng values, eg: { lat: 10.0, lng: 10.0 }
@@ -251,8 +258,9 @@ onUnmounted(async () => {
 /**
  * @slot Default slot of the component.
  */
-let VNodeMarkerIcon: // eslint-disable-next-line @typescript-eslint/no-explicit-any
-VNode<RendererNode, RendererElement, Record<string, any>> | undefined = h(
+let VNodeMarkerIcon:
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  VNode<RendererNode, RendererElement, Record<string, any>> | undefined = h(
   'div',
   null,
   slots.default?.(),
