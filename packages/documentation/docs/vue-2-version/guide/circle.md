@@ -281,7 +281,7 @@ of the google documentation.
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc',
+        key: 'YOUR_API_KEY',
         libraries: 'places',
       },
     });

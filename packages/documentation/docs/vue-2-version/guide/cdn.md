@@ -22,7 +22,7 @@ If you want to use a CDN it is available on unpkg and jsdelivr, the above is an 
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc', // use a valid key
+        key: 'YOUR_API_KEY', // use a valid key
         v: '3.26',
       },
       // Demonstrating how we can customize the name of the components

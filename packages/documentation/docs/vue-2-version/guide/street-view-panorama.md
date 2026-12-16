@@ -279,7 +279,7 @@ If you need to know the **API of this component** please read it [here](/docs/vu
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc',
+        key: 'YOUR_API_KEY',
         libraries: 'places'
       },
       // Demonstrating how we can customize the name of the components
