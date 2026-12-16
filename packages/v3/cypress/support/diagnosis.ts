@@ -15,6 +15,15 @@ interface IMapsWindow extends Window {
   google?: { maps?: { version?: string } };
 }
 
+/** True when the host of the URL is exactly the one of Google Maps. */
+const isMapsUrl = (value: string, base: string): boolean => {
+  try {
+    return new URL(value, base).hostname === 'maps.googleapis.com';
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Says why a page without a map may have failed: was the Maps script
  * requested and did it finish, which version of the API is loaded, and the
@@ -28,12 +37,13 @@ export function describeMapsLoad(
     return '\n\n[maps diagnosis] the page was not loaded';
   }
 
-  const scripts = win.document.querySelectorAll(
-    'script[src*="maps.googleapis.com"]',
+  const base = win.location.href;
+  const scripts = Array.from(win.document.scripts).filter((script) =>
+    isMapsUrl(script.src, base),
   ).length;
   const requests = (
     win.performance.getEntriesByType('resource') as PerformanceResourceTiming[]
-  ).filter((entry) => entry.name.includes('maps.googleapis.com'));
+  ).filter((entry) => isMapsUrl(entry.name, base));
   const finished = requests.filter((entry) => entry.responseEnd > 0).length;
   const version = win.google?.maps?.version ?? 'undefined';
 
