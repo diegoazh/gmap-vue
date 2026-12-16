@@ -1,3 +1,10 @@
+## [2.3.1](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.3.0...gmv3_v2.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **v3:** make each component use its own google maps object ([#410](https://github.com/diegoazh/gmap-vue/issues/410)) ([2cf1ab1](https://github.com/diegoazh/gmap-vue/commit/2cf1ab1dcd574426542588c4553b3d6b4ed69ccd))
+
 # [2.3.0](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.2.3...gmv3_v2.3.0) (2026-12-16)
 
 
