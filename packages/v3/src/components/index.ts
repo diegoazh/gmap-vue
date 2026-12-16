@@ -7,6 +7,7 @@ import InfoWindow from '@/components/info-window.vue';
 import KmlLayer from '@/components/kml-layer.vue';
 import MapLayer from '@/components/map-layer.vue';
 import Marker from '@/components/marker-icon.vue';
+import PlaceAutocomplete from '@/components/place-autocomplete.vue';
 import Polygon from '@/components/polygon-shape.vue';
 import Polyline from '@/components/polyline-shape.vue';
 import Rectangle from '@/components/rectangle-shape.vue';
@@ -22,6 +23,7 @@ export {
   KmlLayer,
   MapLayer,
   Marker,
+  PlaceAutocomplete,
   Polygon,
   Polyline,
   Rectangle,

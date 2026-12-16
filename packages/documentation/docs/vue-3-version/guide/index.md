@@ -57,7 +57,7 @@ app.use(
 app.mount("#app");
 ```
 
-The plugin globally registers components such as `GmvMap`, `GmvMarker`, `GmvInfoWindow`, and `GmvAutocomplete`.
+The plugin globally registers components such as `GmvMap`, `GmvMarker`, `GmvInfoWindow`, and `GmvPlaceAutocomplete`.
 
 ## 4. Render your first map
 

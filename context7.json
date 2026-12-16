@@ -34,6 +34,7 @@
     "Avoid examples that call paid Google Maps or Places APIs from high-frequency events.",
     "GmvKmlLayer works only with Maps JavaScript API 3.65 or earlier (load option v: '3.65', until May 2027). Do not suggest it for new code; use GeoJSON with the Maps Data layer.",
     "GmvHeatmapLayer works only with Maps JavaScript API 3.64 or earlier, which Google deletes after mid-February 2027. Do not suggest it for new code; use deck.gl's HeatmapLayer.",
-    "GmvDrawingManager does not work with Maps JavaScript API 3.65 or later. Do not suggest it for new code; use editable shapes, the Data layer or Terra Draw."
+    "GmvDrawingManager does not work with Maps JavaScript API 3.65 or later. Do not suggest it for new code; use editable shapes, the Data layer or Terra Draw.",
+    "Use GmvPlaceAutocomplete for new place search inputs; it needs Places API (New). GmvAutocomplete is deprecated but works, so keep it only for a custom input."
   ]
 }

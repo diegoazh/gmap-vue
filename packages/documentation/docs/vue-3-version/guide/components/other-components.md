@@ -14,7 +14,8 @@ Start with `GmvMap`, then add only the Google Maps features your screen needs. T
 | --- | --- | --- |
 | `GmvMarker` | You need an Advanced Marker point on the map that can react to clicks, drag, join clusters, or anchor an info window. | Read the [Marker guide](./marker.md). |
 | `GmvInfoWindow` | You need contextual content anchored to a marker or position. | Read the [InfoWindow guide](./info-window.md). |
-| `GmvAutocomplete` | You need a Places-powered search input. | Read the [Autocomplete guide](./autocomplete.md). |
+| `GmvPlaceAutocomplete` | You need a Places-powered search input. Use it for new code. | Read the [Place Autocomplete guide](./place-autocomplete.md). |
+| `GmvAutocomplete` | You maintain an app that uses the legacy Places Autocomplete widget, or you need your own input. Deprecated in favour of `GmvPlaceAutocomplete`; it keeps working. | Read the [Autocomplete guide](./autocomplete.md). |
 | `GmvCircle` | You need a radius around a point. | Read the [Circle guide](./circle.md). |
 | `GmvPolygon` | You need a filled area with one or more paths. | Read the [Polygon guide](./polygon.md). |
 | `GmvPolyline` | You need a path without a filled area. | Read the [Polyline guide](./polyline.md). |
@@ -41,6 +42,7 @@ createGmapVuePlugin({
 | Feature | Library |
 | --- | --- |
 | `GmvAutocomplete` | `places` |
+| `GmvPlaceAutocomplete` | `places` |
 | `GmvHeatmapLayer` | `visualization` |
 | `GmvDrawingManager` | `drawing`, only for legacy environments where Google still serves the removed Drawing Library |
 

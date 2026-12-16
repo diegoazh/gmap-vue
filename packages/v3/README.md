@@ -6,7 +6,7 @@
 
 Vue 3 components and composables for the Google Maps JavaScript API.
 
-`@gmap-vue/v3` is the actively developed GmapVue package. It provides Vue wrappers for maps, markers, info windows, shapes, clusters, layers, autocomplete, and Street View, plus composables for accessing the underlying Google Maps instances.
+`@gmap-vue/v3` is the actively developed GmapVue package. It provides Vue wrappers for maps, markers, info windows, shapes, clusters, layers, place autocomplete (`GmvPlaceAutocomplete`), and Street View, plus composables for accessing the underlying Google Maps instances.
 
 ## Documentation
 

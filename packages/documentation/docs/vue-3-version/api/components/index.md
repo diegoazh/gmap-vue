@@ -19,6 +19,7 @@ import {
   KmlLayer,
   MapLayer,
   Marker,
+  PlaceAutocomplete,
   Polygon,
   Polyline,
   Rectangle,
@@ -33,7 +34,8 @@ import {
 | [`MapLayer`](./map.md) | `GmvMap` | Base Google Map component. |
 | [`Marker`](./marker.md) | `GmvMarker` | Advanced Marker on the map. |
 | [`InfoWindow`](./info-window.md) | `GmvInfoWindow` | Info window anchored to a marker or position. |
-| [`Autocomplete`](./autocomplete.md) | `GmvAutocomplete` | Places autocomplete input wrapper. |
+| [`Autocomplete`](./autocomplete.md) | `GmvAutocomplete` | Legacy Places autocomplete input wrapper. Deprecated in favour of `PlaceAutocomplete`; it keeps working. |
+| [`PlaceAutocomplete`](./place-autocomplete.md) | `GmvPlaceAutocomplete` | Places autocomplete wrapper of `PlaceAutocompleteElement`. |
 | [`Circle`](./circle.md) | `GmvCircle` | Circle overlay. |
 | [`Polygon`](./polygon.md) | `GmvPolygon` | Polygon overlay. |
 | [`Polyline`](./polyline.md) | `GmvPolyline` | Polyline overlay. |

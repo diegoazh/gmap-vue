@@ -9,6 +9,7 @@ import {
   useKmlPromise,
   useMapPromise,
   useMarkerPromise,
+  usePlaceAutocompletePromise,
   usePolygonPromise,
   usePolylinePromise,
   useRectanglePromise,
@@ -25,6 +26,7 @@ import {
   $kmlLayerPromise,
   $mapPromise,
   $markerPromise,
+  $placeAutocompletePromise,
   $polygonShapePromise,
   $polylineShapePromise,
   $rectangleShapePromise,
@@ -57,6 +59,19 @@ describe('component-promise-factory.ts', () => {
     // assert
     expect(promise).instanceOf(Promise);
     expect(promise).toEqual(promise2);
+  });
+
+  it('should create and return a place autocomplete promise with the default key', () => {
+    // act
+    const promise = usePlaceAutocompletePromise();
+    const { promise: promise2 } = useComponentPromiseFactory<string>(
+      $placeAutocompletePromise,
+    );
+
+    // assert
+    expect(promise).instanceOf(Promise);
+    expect(promise).toBe(promise2);
+    expect(usePlaceAutocompletePromise()).toBe(promise);
   });
 
   it('should create and return a circle promise with the default key', () => {

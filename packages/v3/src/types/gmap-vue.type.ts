@@ -8,6 +8,7 @@ import type {
   KmlLayer,
   MapLayer,
   Marker,
+  PlaceAutocomplete,
   Polygon,
   Polyline,
   Rectangle,
@@ -35,6 +36,7 @@ export type TPluginComponentNames =
   | 'GmvCluster'
   | 'GmvInfoWindow'
   | 'GmvAutocomplete'
+  | 'GmvPlaceAutocomplete'
   | 'GmvKmlLayer'
   | 'GmvStreetViewPanorama'
   | 'GmvHeatmapLayer'
@@ -100,6 +102,9 @@ export type TOldHtmlInputElement = HTMLInputElement & {
 export type TGmapVuePluginProps = Record<string, IVueProp & IGoogleMapProp>;
 
 export interface IGmvComponents {
+  /**
+   * @deprecated Google recommends `PlaceAutocompleteElement`, which `PlaceAutocomplete` wraps. It keeps working and there is no shutdown date.
+   */
   Autocomplete: typeof Autocomplete;
   Circle: typeof Circle;
   Cluster: typeof Cluster;
@@ -109,6 +114,7 @@ export interface IGmvComponents {
   KmlLayer: typeof KmlLayer;
   MapLayer: typeof MapLayer;
   Marker: typeof Marker;
+  PlaceAutocomplete: typeof PlaceAutocomplete;
   Polyline: typeof Polyline;
   Polygon: typeof Polygon;
   Rectangle: typeof Rectangle;

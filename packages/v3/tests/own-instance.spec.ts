@@ -28,6 +28,7 @@ import {
   KmlLayer,
   MapLayer,
   Marker,
+  PlaceAutocomplete,
   Polygon,
   Polyline,
   Rectangle,
@@ -47,6 +48,7 @@ import {
   useKmlPromise,
   useMapPromise,
   useMarkerPromise,
+  usePlaceAutocompletePromise,
   usePolygonPromise,
   usePolylinePromise,
   useRectanglePromise,
@@ -62,12 +64,14 @@ import {
   $kmlLayerPromise,
   $mapPromise,
   $markerPromise,
+  $placeAutocompletePromise,
   $polygonShapePromise,
   $polylineShapePromise,
   $rectangleShapePromise,
   $streetViewPanoramaPromise,
 } from '../src/keys';
 
+import { PlaceAutocompleteMockElement } from './mocks/global.mock';
 import {
   captureUnhandledRejections,
   outcomeOf,
@@ -84,6 +88,7 @@ const defaultKeys = [
   $kmlLayerPromise,
   $mapPromise,
   $markerPromise,
+  $placeAutocompletePromise,
   $polygonShapePromise,
   $polylineShapePromise,
   $rectangleShapePromise,
@@ -168,6 +173,7 @@ const googleFake = {
         StreetViewPanorama: klass('StreetViewPanorama'),
         AdvancedMarkerElement: klass('AdvancedMarkerElement'),
         Autocomplete: klass('Autocomplete'),
+        PlaceAutocompleteElement: PlaceAutocompleteMockElement,
         OverlayType: {
           MARKER: 'marker',
           CIRCLE: 'circle',
@@ -1159,6 +1165,96 @@ describe('components without key prop act on their own Google Maps object', () =
 
       expect(second.setOptions).toHaveBeenCalledWith({ strictBounds: true });
       expect(first.setOptions).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('PlaceAutocomplete', () => {
+    const mountElements = () =>
+      mountPair(
+        PlaceAutocomplete,
+        'placeAutocompletePromise',
+        {},
+        {},
+        { inMap: false },
+      );
+    const elementsOnPage = () =>
+      Array.from(
+        document.querySelectorAll<HTMLElement & Record<string, unknown>>(
+          'gmp-place-autocomplete',
+        ),
+      );
+
+    it('exposes its own element', async () => {
+      const host = mountElements();
+      await settleAll();
+      const [first, second] = elementsOnPage();
+
+      expect(elementsOnPage()).toHaveLength(2);
+      await expect(host.a()).resolves.toBe(first);
+      await expect(host.b()).resolves.toBe(second);
+      await expect(usePlaceAutocompletePromise()).resolves.toBe(first);
+    });
+
+    it('applies a new prop only to the element that changed', async () => {
+      const host = mountElements();
+      await settleAll();
+      const [first, second] = elementsOnPage();
+
+      host.state.propsB = { placeholder: 'second' };
+      await nextTick();
+      await settleAll();
+
+      expect(second!.placeholder).toBe('second');
+      expect(first!.placeholder).toBeNull();
+
+      // and the other way round, so the result does not depend on which
+      // instance finished its setup first
+      host.state.propsA = {
+        locationRestriction: { north: 1, south: 0, east: 1, west: 0 },
+      };
+      await nextTick();
+      await settleAll();
+
+      expect(first!.locationRestriction).toEqual({
+        north: 1,
+        south: 0,
+        east: 1,
+        west: 0,
+      });
+      expect(second!.locationRestriction).toBeNull();
+      expect(second!.placeholder).toBe('second');
+    });
+
+    it('removes only the element of the instance that is unmounted, and hands the key to the next one', async () => {
+      const host = mountElements();
+      await settleAll();
+      const [first, second] = elementsOnPage();
+
+      host.state.showA = false;
+      await nextTick();
+      await settleAll();
+
+      expect(first!.isConnected).toBe(false);
+      expect(second!.isConnected).toBe(true);
+      await expect(usePlaceAutocompletePromise()).resolves.toBe(second);
+
+      host.state.showB = false;
+      await nextTick();
+      await settleAll();
+
+      expect(second!.isConnected).toBe(false);
+    });
+
+    it('keeps the composable pointing to the first instance after the second is unmounted', async () => {
+      const host = mountElements();
+      await settleAll();
+      const [first] = elementsOnPage();
+
+      host.state.showB = false;
+      await nextTick();
+      await settleAll();
+
+      await expect(usePlaceAutocompletePromise()).resolves.toBe(first);
     });
   });
 
