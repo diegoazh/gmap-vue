@@ -1,3 +1,11 @@
+## [2.4.1](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.4.0...gmv3_v2.4.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **v3:** make the resize bus of the map work ([#414](https://github.com/diegoazh/gmap-vue/issues/414)) ([58ce198](https://github.com/diegoazh/gmap-vue/commit/58ce198f5a28ef2ee1616efcae2f82896387aa88))
+* **v3:** remove the listeners of a component when it is unmounted ([#413](https://github.com/diegoazh/gmap-vue/issues/413)) ([8435fcd](https://github.com/diegoazh/gmap-vue/commit/8435fcdf412e2d01c02aac30ea13d74581081388))
+
 # [2.4.0](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.3.1...gmv3_v2.4.0) (2026-12-16)
 
 
