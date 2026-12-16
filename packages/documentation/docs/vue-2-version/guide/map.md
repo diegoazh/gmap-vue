@@ -542,7 +542,7 @@ If you need to know the **API of this component** please read it [here](/docs/vu
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc',
+        key: 'YOUR_API_KEY',
       }
     });
 
@@ -733,7 +733,7 @@ If you need to know the **API of this component** please read it [here](/docs/vu
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc',
+        key: 'YOUR_API_KEY',
       }
     });
 
@@ -792,7 +792,7 @@ If you need to know the **API of this component** please read it [here](/docs/vu
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc',
+        key: 'YOUR_API_KEY',
       },
     });
 
@@ -853,7 +853,7 @@ If you need to know the **API of this component** please read it [here](/docs/vu
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc'
+        key: 'YOUR_API_KEY'
       },
     });
 
@@ -942,7 +942,7 @@ If you need to know the **API of this component** please read it [here](/docs/vu
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc'
+        key: 'YOUR_API_KEY'
       },
     });
 

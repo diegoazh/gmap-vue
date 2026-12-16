@@ -42,7 +42,7 @@ You can add a status bar with a description when the moues is over the marker.
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc'
+        key: 'YOUR_API_KEY'
       },
     });
 
@@ -103,7 +103,7 @@ You can add add an overlay image over the map to mark a zone.
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc',
+        key: 'YOUR_API_KEY',
         v: '3.26',
       },
       // Demonstrating how we can customize the name of the components
@@ -215,7 +215,7 @@ You can modify the size of the bus if want check the above example to see it in 
   <script>
     Vue.use(GmapVue, {
       load: {
-        key: 'AIzaSyDf43lPdwlF98RCBsJOFNKOkoEjkwxb5Sc',
+        key: 'YOUR_API_KEY',
       },
     });
 
