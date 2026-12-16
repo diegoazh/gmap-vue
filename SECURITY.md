@@ -20,12 +20,12 @@ Never include a real API key.
 
 ## What to expect
 
-This project has one maintainer, so these are goals and not guarantees:
+One person maintains this project in their free time, so there are no
+guaranteed times:
 
-- A first answer within 7 days, to confirm that we received the report or to
-  ask for more details. It does not include the fix.
-- A fix for a confirmed vulnerability within 30 days.
-- A public advisory when the fix is released, with credit if you want it.
+- We try to answer within 30 days, but it can take much longer.
+- A confirmed vulnerability is fixed in a new release, without a fixed date.
+- When the fix is released, we publish an advisory, with credit if you want it.
 
 There is no bug bounty program.
 
