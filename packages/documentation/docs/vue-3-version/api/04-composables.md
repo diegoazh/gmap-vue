@@ -27,6 +27,32 @@ const promise = useMapPromise("yourMapKey");
 // ...
 ```
 
+## When a component fails to set up
+
+Every `use*Promise` composable returns the promise of a component. If that component fails to set up, the promise rejects instead of staying pending forever. Setup fails, for example, when the Google Maps API cannot be loaded, when `google.maps.importLibrary` fails or does not provide the class, or when the parent map failed.
+
+- The promise rejects with the original error. A reason that is not an `Error` is wrapped in an `Error` that keeps it as `error.cause`.
+- The first component that fails with an error logs its message with `console.error`.
+- When the map fails, the components inside it fail too, and their promises reject with the map's error. They inherit a failure that was already reported: they do not log it again and do not raise their own unhandled rejection, so a map with hundreds of markers reports one failure, not one per marker. A failure that no GmapVue component reported before, for example a map promise supplied by your app, is reported once, by the first component that receives it.
+- Unmounting a component after a failure still cleans up normally.
+- `GmvKmlLayer`, `GmvHeatmapLayer` and `GmvDrawingManager` reject in the same way, and use a named error when the Google class is no longer available. See their component pages.
+
+A failure of `GmvMap`, `GmvCluster` or `GmvMarker` is also reported once globally, as one unhandled promise rejection (the one that `window.onunhandledrejection` and error monitoring tools capture), even if you handle the promise or if components inside it do. Handling the promise gives you the error, but it does not remove that single global report. A component that inherits the failure never adds another. Other components, such as shapes or info windows, raise the unhandled rejection only when nothing handles their promise.
+
+Attach a handler to the promise of the component that you await to get the original error.
+
+```ts showLineNumbers
+import { useCirclePromise } from "@gmap-vue/v3/composables";
+
+try {
+  const circle = await useCirclePromise("myCircle");
+  circle?.setRadius(500);
+} catch (error) {
+  // The original error, for example the failure of the map or of the Maps API.
+  console.warn("The circle could not be created", error);
+}
+```
+
 ## `useGoogleMapsApiPromiseLazy`
 
 This composable return the a promise that when it is resolved return the global `google` object, this mean the `window.google` object added to the `globalThis` object bye the Google Maps API.
@@ -398,19 +424,21 @@ If the cluster object was not loaded yet the composable function returns `undefi
 
 :::
 
-This composable returns a promise that resolves to the underlying `google.maps.drawing.DrawingManager` instance for a `GmvDrawingManager` component.
+This composable returns a promise that resolves to the underlying Google `DrawingManager` instance for a `GmvDrawingManager` component, typed as `ILegacyDrawingManager` from `@gmap-vue/v3/types` (see the [Drawing Manager API](./components/drawing-manager.md)).
 
 For one drawing manager, you can call it without arguments. For multiple simultaneously mounted drawing managers, use a unique key for each instance and pass the same key to the component's `drawing-key` prop.
 
 ```ts title="How to use it" showLineNumbers
+import type { ILegacyDrawingManager } from '@gmap-vue/v3/types';
+
 export function useDrawingPromise(
   key:
     | string
     | InjectionKey<
-        Promise<google.maps.drawing.DrawingManager | undefined>
+        Promise<ILegacyDrawingManager | undefined>
       > = $drawingManagerPromise,
-): Promise<google.maps.drawing.DrawingManager | undefined> {
-  return usePromise<google.maps.drawing.DrawingManager>(key);
+): Promise<ILegacyDrawingManager | undefined> {
+  return usePromise<ILegacyDrawingManager>(key);
 }
 ```
 
@@ -420,21 +448,41 @@ If the drawing manager was not loaded yet the composable function returns `undef
 
 ## `useHeatmapLayerPromise`
 
-This composable returns a promise that resolves to the underlying `google.maps.visualization.HeatmapLayer` instance for a `GmvHeatmapLayer` component.
+This composable returns a promise that resolves to the underlying Google `HeatmapLayer` instance for a `GmvHeatmapLayer` component, typed as `ILegacyHeatmapLayer` from `@gmap-vue/v3/types` (see the [Heatmap Layer API](./components/heatmap-layer.md)).
 
 For one heatmap layer, you can call it without arguments. For multiple simultaneously mounted heatmap layers, use a unique key for each instance and pass the same key to the component's `heatmap-key` prop.
 
 ```ts title="How to use it" showLineNumbers
+import type { ILegacyHeatmapLayer } from '@gmap-vue/v3/types';
+
 export function useHeatmapLayerPromise(
   key:
     | string
     | InjectionKey<
-        Promise<google.maps.visualization.HeatmapLayer | undefined>
+        Promise<ILegacyHeatmapLayer | undefined>
       > = $heatmapLayerPromise,
-): Promise<google.maps.visualization.HeatmapLayer | undefined> {
-  return usePromise<google.maps.visualization.HeatmapLayer>(key);
+): Promise<ILegacyHeatmapLayer | undefined> {
+  return usePromise<ILegacyHeatmapLayer>(key);
 }
 ```
+
+:::caution Legacy and version-dependent
+
+`google.maps.visualization.HeatmapLayer` works only in Maps JavaScript API 3.64 and earlier. From 3.65 on, including the default channel, `GmvHeatmapLayer` cannot create the layer, so this promise rejects with an error named `GmapVueHeatmapLayerUnavailableError` (Google's error is in `error.cause`) and the component logs the message with `console.error`. Any other failure rejects with its own error. Attach a handler:
+
+```ts
+try {
+  const heatmap = await useHeatmapLayerPromise();
+} catch (error) {
+  if (error instanceof Error && error.name === 'GmapVueHeatmapLayerUnavailableError') {
+    console.warn(error.message, error.cause);
+  }
+}
+```
+
+See the [Heatmap Layer API](./components/heatmap-layer.md).
+
+:::
 
 ## `useInfoWindowPromise`
 
@@ -469,6 +517,24 @@ If the Info Window object was not loaded yet the composable function returns `un
 ## `useKmlPromise`
 
 This composable returns a promise that resolves to the underlying `google.maps.KmlLayer` instance for a `GmvKmlLayer` component.
+
+:::caution Legacy and version-dependent
+
+`google.maps.KmlLayer` exists only in Maps JavaScript API 3.65 and earlier (decommissioned in May 2027). From 3.66 on, `GmvKmlLayer` cannot create the layer, so this promise rejects with an error named `GmapVueKmlLayerUnavailableError` (Google's error is in `error.cause`) and the component logs the message with `console.error`. Any other failure rejects with its own error. Attach a handler:
+
+```ts
+try {
+  const kmlLayer = await useKmlPromise();
+} catch (error) {
+  if (error instanceof Error && error.name === 'GmapVueKmlLayerUnavailableError') {
+    console.warn(error.message, error.cause);
+  }
+}
+```
+
+See the [KML Layer API](./components/kml-layer.md).
+
+:::
 
 For one KML layer, you can call it without arguments. For multiple simultaneously mounted KML layers, use a unique key for each instance and pass the same key to the component's `kml-key` prop.
 

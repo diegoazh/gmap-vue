@@ -19,8 +19,8 @@ Start with `GmvMap`, then add only the Google Maps features your screen needs. T
 | `GmvPolygon` | You need a filled area with one or more paths. | Read the [Polygon guide](./polygon.md). |
 | `GmvPolyline` | You need a path without a filled area. | Read the [Polyline guide](./polyline.md). |
 | `GmvRectangle` | You need a rectangular bounds overlay. | Read the [Rectangle guide](./rectangle.md). |
-| `GmvKmlLayer` | You need to render a KML source supported by Google Maps. | Read the [KML Layer guide](./kml-layer.md). |
-| `GmvHeatmapLayer` | You need density visualization over a set of weighted points. | Read the [Heatmap Layer guide](./heatmap-layer.md). |
+| `GmvKmlLayer` | You maintain an app that still loads Maps 3.65 or earlier and needs a KML source. Unavailable from Maps 3.66; prefer GeoJSON with the Data layer. | Read the [KML Layer legacy guide](./kml-layer.md). |
+| `GmvHeatmapLayer` | You maintain an app that loads Maps 3.64 or earlier and needs density visualization over weighted points. Deprecated by Google; unavailable from Maps 3.65, where its promise rejects. | Read the [Heatmap Layer legacy guide](./heatmap-layer.md). |
 | `GmvCluster` | You need to group many markers visually. | Read the [Cluster guide](./cluster.md). |
 | `GmvStreetViewPanorama` | You need an embedded standalone Street View panorama. | Read the [Street View Panorama guide](./street-view-panorama.md). |
 | `GmvDrawingManager` | You maintain an app that still depends on the old Drawing Library. | Read the [Drawing Manager legacy guide](./drawing-manager.md). |
@@ -94,8 +94,8 @@ Prefer component props and events for normal Vue state updates. Reach for `use*P
 - Use the [Cluster guide](./cluster.md) when you need to group many markers visually.
 - Use the [InfoWindow guide](./info-window.md) when you need contextual content anchored to a marker or position.
 - Use the shape guides for overlays: [Circle](./circle.md), [Polygon](./polygon.md), [Polyline](./polyline.md), and [Rectangle](./rectangle.md).
-- Use the [Heatmap Layer guide](./heatmap-layer.md) for density visualizations.
-- Use the [KML Layer guide](./kml-layer.md) for public KML/KMZ/GeoRSS sources.
+- Use the [Heatmap Layer legacy guide](./heatmap-layer.md) only when your app loads Maps 3.64 or earlier (unavailable from 3.65, where its promise rejects).
+- Use the [KML Layer legacy guide](./kml-layer.md) only when your app loads Maps 3.65 or earlier (unavailable from 3.66, decommissioned May 2027).
 - Use the [Street View Panorama guide](./street-view-panorama.md) when Street View is the primary UI.
 - Use the [Drawing Manager legacy guide](./drawing-manager.md) only when maintaining apps that still depend on Google's removed Drawing Library.
 - Use the [map reference guide](../basic-usage/map-reference.md) when you need direct map instance access.

@@ -31,6 +31,9 @@
     "Treat the legacy gmap-vue Vue 2 package as frozen documentation only. Do not recommend it for new projects.",
     "Use documented package entrypoints instead of deep imports.",
     "When showing Google Maps examples, mention API key restrictions, enabled APIs, billing, and optional library loading.",
-    "Avoid examples that call paid Google Maps or Places APIs from high-frequency events."
+    "Avoid examples that call paid Google Maps or Places APIs from high-frequency events.",
+    "GmvKmlLayer works only with Maps JavaScript API 3.65 or earlier (load option v: '3.65', until May 2027). Do not suggest it for new code; use GeoJSON with the Maps Data layer.",
+    "GmvHeatmapLayer works only with Maps JavaScript API 3.64 or earlier, which Google deletes after mid-February 2027. Do not suggest it for new code; use deck.gl's HeatmapLayer.",
+    "GmvDrawingManager does not work with Maps JavaScript API 3.65 or later. Do not suggest it for new code; use editable shapes, the Data layer or Terra Draw."
   ]
 }

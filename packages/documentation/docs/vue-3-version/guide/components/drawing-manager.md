@@ -24,10 +24,12 @@ Use this only when your deployed Google Maps JavaScript API version still suppor
 
 ```vue title="LegacyDrawingManagerExample.vue" showLineNumbers
 <script setup lang="ts">
+// Legacy: GmvDrawingManager does not work with Maps JavaScript API 3.65 or later.
+import type { ILegacyOverlayCompleteEvent } from '@gmap-vue/v3/types';
 import { ref } from 'vue';
 
 const center = { lat: 37.7749, lng: -122.4194 };
-const shapes = ref<google.maps.drawing.OverlayCompleteEvent[]>([]);
+const shapes = ref<ILegacyOverlayCompleteEvent[]>([]);
 const drawingModes = [
   'circle',
   'polygon',
