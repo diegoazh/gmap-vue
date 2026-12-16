@@ -26,7 +26,14 @@ import {
 import type { IStreetViewPanoramaVueComponentProps } from '@/interfaces';
 import { $streetViewPanoramaPromise } from '@/keys';
 import equal from 'fast-deep-equal';
-import { computed, onMounted, provide, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  provide,
+  useTemplateRef,
+  watch,
+} from 'vue';
 
 /**
  * Street View Panorama component
@@ -125,8 +132,7 @@ provide(props.streetViewKey ?? $streetViewPanoramaPromise, promise);
 /*******************************************************************************
  * RESIZE BUS
  ******************************************************************************/
-const { currentResizeBus, _delayedResizeCallback } = useResizeBus();
-const { _resizeCallback } = useResizeBus();
+const { currentResizeBus } = useResizeBus();
 
 /**
  * This method trigger the resize event of Google Maps
@@ -161,6 +167,27 @@ async function resizePreserveCenter(): Promise<void> {
   if (oldCenter) {
     streetViewPanorama.setPosition(oldCenter);
   }
+}
+
+/**
+ * Resizes this street view panorama and keeps its position
+ * @method _resizeCallback
+ * @returns {void}
+ * @public
+ */
+function _resizeCallback(): void {
+  void resizePreserveCenter();
+}
+
+/**
+ * Runs `_resizeCallback` of this street view panorama after `nextTick`
+ * @method _delayedResizeCallback
+ * @returns {Promise<void>}
+ * @public
+ */
+async function _delayedResizeCallback(): Promise<void> {
+  await nextTick();
+  _resizeCallback();
 }
 
 /*******************************************************************************

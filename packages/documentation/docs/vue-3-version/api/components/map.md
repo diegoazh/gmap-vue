@@ -119,8 +119,11 @@ For legacy compatibility we decide to maintain the old way to set the map key, e
 :::
 
 - **resizeBus**:
-  - _type_: `Emitter<Record<EventType, unknown>>;`
-  - _description_: This is the resize bus, the default value is the `default resize bus` is an `emit` object. `EventType` is typed as `string | symbol` and the event is `unknown` because we can not know which events will you fire.
+  - _type_: `Emitter<Record<EventType, unknown>>`
+  - _description_: The bus (a [mitt](https://github.com/developit/mitt) emitter) that this map listens to. When the bus emits `resize`, the map waits for `nextTick`, triggers the Google Maps `resize` event and keeps its center. Without the prop the map listens to the default bus of the plugin, that you can reach with `$gmapDefaultResizeBus`. Each map listens to its own bus: two maps with the same bus both answer, and two maps with different buses answer only to their own. When the prop changes, the map leaves the old bus and joins the new one, and it leaves its bus when it is unmounted. `EventType` is typed as `string | symbol` and the event is `unknown` because we can not know which events will you fire.
+
+  Google Maps already resizes the map when its container changes. You only need the bus for special cases, for example when the container changes its size without the browser telling it. See [`useResizeBus`](../04-composables.md#useresizebus) for an example.
+
 - **options**:
   - _type_: `Record<string, unknown>`
   - _description_: We use this prop as a fallback option. If the official API changes and add new props to the class you can use the options prop to use and populate these new props until we update our API to use it explicitly.
@@ -207,26 +210,11 @@ We only document the exposed methods of the component
 
 - **_resizeCallback**:
   - _return type_: `void`
-  - _description_: It executes the resize function passed to the component through the `resizeBus` prop.
-
-  ```ts showLineNumbers
-  //...
-  _resizeCallback = (): void => {
-  resizeFn();
-  //...
-  };
+  - _description_: It resizes this map and keeps its center, the same as `resizePreserveCenter`. It belongs to this map: it is the function that the map runs when its bus emits `resize`.
 
 - **_delayedResizeCallback**:
   - _return type_: `Promise<void>`
-  - _description_: It use the `nextTick` function to execute the `_resizeCallback` function.
-
-  ```ts showLineNumbers
-  //...
-  _delayedResizeCallback = (): Promise<void> => {
-    return nextTick(() => _resizeCallback());
-  };
-  //...
-  ```
+  - _description_: It waits for `nextTick` and then runs the `_resizeCallback` of this map.
 
 - **resize**:
   - _return type_: `void`

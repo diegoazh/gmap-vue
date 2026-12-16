@@ -17,6 +17,7 @@ import {
   googleMapsApiInitializer,
   pluginComponentBuilder,
   saveLazyPromiseAndFinalOptions,
+  useDefaultResizeBus,
   usePromiseLazyBuilderFn,
 } from '@/composables';
 import type { IGmapVuePluginOptions, IGoogleMapsApiObject } from '@/interfaces';
@@ -177,9 +178,11 @@ const createGmapVuePlugin = (
      * but they are static because they are attached to the main Vue object.
      * app.config.globalProperties.$googleMapsApiPromiseLazy - function that you can use to wait until Google Maps API is ready
      * app.config.globalProperties.$gmapOptions - object with the final options passed to Google Maps API to configure it
+     * app.config.globalProperties.$gmapDefaultResizeBus - the default resize bus that the maps listen to when they have no `resizeBus` prop
      */
     app.config.globalProperties.$gmapApiPromiseLazy = googleMapsApiPromiseLazy;
     app.config.globalProperties.$gmapOptions = finalOptions;
+    app.config.globalProperties.$gmapDefaultResizeBus = useDefaultResizeBus();
     app.provide($gmapApiPromiseLazy, googleMapsApiPromiseLazy);
     app.provide($gmapOptions, finalOptions);
 

@@ -46,6 +46,30 @@ describe('MapLayer component', () => {
 });
 
 /**
+ * The `resizeBus` prop: a button of the runner emits `resize` on a custom bus
+ * and the map receives its `resize` event. The spec makes no search.
+ */
+describe('MapLayer component with a custom resize bus', () => {
+  it('receives the resize event when the bus emits `resize`', () => {
+    cy.visit('/');
+    cy.get('button[name=map]').click();
+    cy.get('.gm-style').should('be.visible');
+
+    // `invoke('text')` gives a string: do not `cy.wrap` the jQuery element
+    cy.get('#resize-events')
+      .invoke('text')
+      .then((text) => {
+        const eventsBefore = Number(text);
+
+        cy.get('#emit-resize').click();
+        cy.get('#resize-events').should((element) => {
+          expect(Number(element.text())).to.be.greaterThan(eventsBefore);
+        });
+      });
+  });
+});
+
+/**
  * A map with a key that is removed and added again uses the Google map of the
  * removed one. The spec makes no search, so it makes no Places request that is
  * billed.
