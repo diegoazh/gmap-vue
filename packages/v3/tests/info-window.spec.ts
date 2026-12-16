@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentInstance } from 'vue';
 import { InfoWindow } from '../src/components';
+import { rejectComponentPromise } from '../src/composables/component-failure';
 import * as composables from '../src/composables';
 import { $infoWindowPromise } from '../src/keys';
 import {
@@ -9,6 +10,7 @@ import {
   infoWindowValues,
   type MockComponentConstructorWithHTML,
 } from './mocks/global.mock';
+import { describeSetupFailure, settle } from './mocks/setup-failure';
 
 describe('InfoWindow component', () => {
   let Map: MockComponentConstructorWithHTML;
@@ -131,6 +133,20 @@ describe('InfoWindow component', () => {
     wrapper.unmount();
   });
 
+  it('should update the content of the info window when the content prop changes', async () => {
+    // give
+    const wrapper = mount(InfoWindow, { props: { content: 'first' } });
+    await flushPromises();
+
+    // when
+    await wrapper.setProps({ content: 'second' });
+    await flushPromises();
+
+    // then
+    expect(infoWindowValues.setContent).toHaveBeenCalledWith('second');
+    wrapper.unmount();
+  });
+
   it('should reopen an already open info window when the marker prop changes', async () => {
     // give
     const marker = {
@@ -159,6 +175,82 @@ describe('InfoWindow component', () => {
       map: expect.anything() as unknown,
       anchor: nextMarker,
     });
+    wrapper.unmount();
+  });
+});
+
+describe('InfoWindow component setup failure', () => {
+  describeSetupFailure({
+    component: InfoWindow,
+    exposedPromise: 'infoWindowPromise',
+    keyProp: 'infoWindowKey',
+    source: 'map',
+    watchedProps: {
+      opened: true,
+      position: { lat: 1, lng: 2 },
+      content: 'new content',
+    },
+  });
+});
+
+describe('InfoWindow component marker lookup', () => {
+  const setup = () => {
+    const { Map } = googleMock.maps.importLibrary();
+    vi.stubGlobal('google', googleMock);
+    vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
+      load: { key: 'abc', mapId: 'test' },
+    });
+    vi.spyOn(composables, 'findParentInstanceByName').mockImplementation(
+      () =>
+        ({
+          exposed: { mapPromise: Promise.resolve(new Map()) },
+        }) as unknown as ComponentInstance<unknown>,
+    );
+    return vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  };
+
+  const failingMarker = (key: string, reason: unknown, reported: boolean) => {
+    const { promiseDeferred, promise } =
+      composables.useComponentPromiseFactory(key);
+    promise.catch(() => undefined);
+    if (reported) {
+      rejectComponentPromise(promiseDeferred, reason, promise);
+    } else {
+      promiseDeferred.reject?.(reason);
+    }
+  };
+
+  it('should not log again a marker failure that a component already reported', async () => {
+    // given
+    const consoleError = setup();
+    failingMarker('marker-reported', new Error('marker failed'), true);
+    consoleError.mockClear();
+
+    // when
+    const wrapper = mount(InfoWindow, {
+      props: { infoWindowKey: 'iw-reported', markerKey: 'marker-reported' },
+    });
+    await settle();
+
+    // then
+    expect(consoleError).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('should log a marker failure that was not reported before', async () => {
+    // given
+    const consoleError = setup();
+    const error = new Error('marker failed outside');
+    failingMarker('marker-unreported', error, false);
+
+    // when
+    const wrapper = mount(InfoWindow, {
+      props: { infoWindowKey: 'iw-unreported', markerKey: 'marker-unreported' },
+    });
+    await settle();
+
+    // then
+    expect(consoleError).toHaveBeenCalledWith(error);
     wrapper.unmount();
   });
 });

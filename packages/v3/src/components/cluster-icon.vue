@@ -17,6 +17,7 @@ import {
   useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { IMarkerClusterVueComponentProps } from '@/interfaces';
 import { $clusterPromise } from '@/keys';
 import * as MarkerClustererNamespace from '@googlemaps/markerclusterer';
@@ -171,7 +172,7 @@ mapPromise
     clusterPromiseDeferred.resolve(cluster);
   })
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(clusterPromiseDeferred, error, promise, true);
   });
 
 /*******************************************************************************
@@ -190,16 +191,16 @@ mapPromise
  * HOOKS
  ******************************************************************************/
 onBeforeUnmount(async () => {
-  (await promise)?.clearMarkers();
+  (await promise.catch(() => undefined))?.clearMarkers();
 });
 
 onUnmounted(async () => {
-  (await promise)?.setMap(null);
+  (await promise.catch(() => undefined))?.setMap(null);
   useDestroyPromisesOnUnmounted(props.clusterKey ?? $clusterPromise);
 });
 
 onUpdated(async () => {
-  (await promise)?.render();
+  (await promise.catch(() => undefined))?.render();
 });
 
 /*******************************************************************************

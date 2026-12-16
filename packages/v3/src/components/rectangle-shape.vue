@@ -10,6 +10,7 @@ import {
   useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { IRectangleShapeVueComponentProps } from '@/interfaces';
 import { $rectangleShapePromise } from '@/keys';
 import { inject, onUnmounted, provide } from 'vue';
@@ -151,7 +152,7 @@ mapPromise
     rectanglePromiseDeferred.resolve(rectangleShapeInstance);
   })
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(rectanglePromiseDeferred, error, promise);
   });
 
 /*******************************************************************************
@@ -170,7 +171,7 @@ mapPromise
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
-  (await promise)?.setMap(null);
+  (await promise.catch(() => undefined))?.setMap(null);
   useDestroyPromisesOnUnmounted(props.rectangleKey ?? $rectangleShapePromise);
 });
 

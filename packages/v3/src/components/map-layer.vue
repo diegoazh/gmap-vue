@@ -26,6 +26,10 @@ import {
   usePluginOptions,
   useResizeBus,
 } from '@/composables';
+import {
+  getGoogleMapsApiPromiseOrReject,
+  rejectComponentPromise,
+} from '@/composables/component-failure';
 import type { IMapLayerVueComponentProps } from '@/interfaces';
 import { $mapPromise, $recyclePrefix } from '@/keys';
 import type { IGoogleRecycleObject } from '@/types';
@@ -223,7 +227,7 @@ const { _resizeCallback } = useResizeBus();
  * @public
  */
 async function resize(): Promise<void> {
-  const mapInstance = await promise;
+  const mapInstance = await promise.catch(() => undefined);
 
   if (mapInstance) {
     google.maps.event.trigger(mapInstance, 'resize');
@@ -238,18 +242,22 @@ async function resize(): Promise<void> {
  */
 function resizePreserveCenter(): void {
   promise
-    .then((mapInstance) => {
-      if (!mapInstance) {
-        return;
-      }
+    .then(
+      (mapInstance) => {
+        if (!mapInstance) {
+          return;
+        }
 
-      const oldCenter = mapInstance.getCenter();
-      google.maps.event.trigger(mapInstance, 'resize');
+        const oldCenter = mapInstance.getCenter();
+        google.maps.event.trigger(mapInstance, 'resize');
 
-      if (oldCenter) {
-        mapInstance.setCenter(oldCenter);
-      }
-    })
+        if (oldCenter) {
+          mapInstance.setCenter(oldCenter);
+        }
+      },
+      // the setup failed and was already reported when the promise rejected
+      () => undefined,
+    )
     .catch((error: unknown) => {
       console.error(error);
     });
@@ -301,7 +309,7 @@ const finalLatLng = computed(
  * @public
  */
 async function panBy(x: number, y: number): Promise<void> {
-  const mapInstance = await promise;
+  const mapInstance = await promise.catch(() => undefined);
 
   if (mapInstance) {
     mapInstance.panBy(x, y);
@@ -318,7 +326,7 @@ async function panBy(x: number, y: number): Promise<void> {
 async function panTo(
   latLng: google.maps.LatLng | google.maps.LatLngLiteral,
 ): Promise<void> {
-  const mapInstance = await promise;
+  const mapInstance = await promise.catch(() => undefined);
 
   if (mapInstance) {
     mapInstance.panTo(latLng);
@@ -337,7 +345,7 @@ async function panToBounds(
   latLngBounds: google.maps.LatLngBounds | google.maps.LatLngBoundsLiteral,
   padding: number | google.maps.Padding,
 ): Promise<void> {
-  const mapInstance = await promise;
+  const mapInstance = await promise.catch(() => undefined);
 
   if (mapInstance) {
     mapInstance.panToBounds(latLngBounds, padding);
@@ -357,7 +365,7 @@ async function fitBounds(
   bounds: google.maps.LatLngBounds | google.maps.LatLngBoundsLiteral,
   padding: number | google.maps.Padding,
 ): Promise<void> {
-  const mapInstance = await promise;
+  const mapInstance = await promise.catch(() => undefined);
 
   if (mapInstance) {
     mapInstance.fitBounds(bounds, padding);
@@ -370,7 +378,7 @@ async function fitBounds(
 watch(
   () => props.zoom,
   async (newVal, oldValue) => {
-    const mapInstance = await promise;
+    const mapInstance = await promise.catch(() => undefined);
 
     if (mapInstance && newVal && newVal !== oldValue) {
       mapInstance.setZoom(newVal);
@@ -382,7 +390,12 @@ watch(
  * HOOKS
  ******************************************************************************/
 onMounted(() => {
-  useGoogleMapsApiPromiseLazy()
+  getGoogleMapsApiPromiseOrReject(
+    mapPromiseDeferred,
+    useGoogleMapsApiPromiseLazy,
+    promise,
+    true,
+  )
     ?.then(async () => {
       if (!gmvMap.value) {
         throw new Error(`we can find the template ref: 'gmvMap'`);
@@ -486,12 +499,12 @@ onMounted(() => {
       mapPromiseDeferred.resolve(mapInstance);
     })
     .catch((error: unknown) => {
-      throw error;
+      rejectComponentPromise(mapPromiseDeferred, error, promise, true);
     });
 });
 
 onBeforeUnmount(async () => {
-  const mapInstance = await promise;
+  const mapInstance = await promise.catch(() => undefined);
 
   if (mapInstance) {
     const recycleKey = getRecycleKey();

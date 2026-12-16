@@ -20,6 +20,10 @@ import {
   usePluginOptions,
   useResizeBus,
 } from '@/composables';
+import {
+  getGoogleMapsApiPromiseOrReject,
+  rejectComponentPromise,
+} from '@/composables/component-failure';
 import type { IStreetViewPanoramaVueComponentProps } from '@/interfaces';
 import { $streetViewPanoramaPromise } from '@/keys';
 import equal from 'fast-deep-equal';
@@ -139,7 +143,7 @@ const { _resizeCallback } = useResizeBus();
  * @public
  */
 async function resize(): Promise<void> {
-  const streetViewPanorama = await promise;
+  const streetViewPanorama = await promise.catch(() => undefined);
 
   if (streetViewPanorama) {
     google.maps.event.trigger(streetViewPanorama, 'resize');
@@ -153,7 +157,7 @@ async function resize(): Promise<void> {
  * @public
  */
 async function resizePreserveCenter(): Promise<void> {
-  const streetViewPanorama = await promise;
+  const streetViewPanorama = await promise.catch(() => undefined);
 
   if (!streetViewPanorama) {
     return;
@@ -209,7 +213,7 @@ const finalLatLng = computed(
 watch(
   () => props.zoom,
   async (newValue, oldValue) => {
-    const streetViewPanorama = await promise;
+    const streetViewPanorama = await promise.catch(() => undefined);
 
     if (streetViewPanorama && newValue && !equal(newValue, oldValue)) {
       streetViewPanorama.setZoom(newValue);
@@ -220,7 +224,7 @@ watch(
 watch(
   () => props.pov,
   async (newValue, oldValue) => {
-    const streetViewPanorama = await promise;
+    const streetViewPanorama = await promise.catch(() => undefined);
 
     if (streetViewPanorama && newValue && !equal(newValue, oldValue)) {
       streetViewPanorama.setPov(newValue);
@@ -231,7 +235,7 @@ watch(
 watch(
   () => props.pano,
   async (newValue, oldValue) => {
-    const streetViewPanorama = await promise;
+    const streetViewPanorama = await promise.catch(() => undefined);
 
     if (streetViewPanorama && newValue && !equal(newValue, oldValue)) {
       streetViewPanorama.setPano(newValue);
@@ -243,7 +247,11 @@ watch(
  * HOOKS
  ******************************************************************************/
 onMounted(() => {
-  useGoogleMapsApiPromiseLazy()
+  getGoogleMapsApiPromiseOrReject(
+    streetViewPanoramaPromiseDeferred,
+    useGoogleMapsApiPromiseLazy,
+    promise,
+  )
     ?.then(async () => {
       if (!gmvStreetViewPanorama.value) {
         throw new Error(
@@ -342,7 +350,7 @@ onMounted(() => {
       streetViewPanoramaPromiseDeferred.resolve(streetViewPanorama);
     })
     .catch((error: unknown) => {
-      throw error;
+      rejectComponentPromise(streetViewPanoramaPromiseDeferred, error, promise);
     });
 });
 

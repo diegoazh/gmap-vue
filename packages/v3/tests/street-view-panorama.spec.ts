@@ -11,6 +11,7 @@ import {
   type MockComponentConstructorWithHTML,
   streetViewValues,
 } from './mocks/global.mock';
+import { describeSetupFailure } from './mocks/setup-failure';
 
 describe('StreetViewPanorama component', () => {
   let Map: MockComponentConstructorWithHTML;
@@ -144,5 +145,16 @@ describe('StreetViewPanorama component', () => {
       lat: 41,
       lng: -74,
     });
+  });
+});
+
+describe('StreetViewPanorama component setup failure', () => {
+  describeSetupFailure({
+    component: StreetViewPanorama,
+    exposedPromise: 'streetViewPanoramaPromise',
+    keyProp: 'streetViewKey',
+    source: 'loader',
+    watchedProps: { zoom: 3, pov: { heading: 1, pitch: 1 }, pano: 'abc' },
+    methods: ['resize', 'resizePreserveCenter'],
   });
 });

@@ -24,6 +24,10 @@ import {
   useGoogleMapsApiPromiseLazy,
   usePluginOptions,
 } from '@/composables';
+import {
+  getGoogleMapsApiPromiseOrReject,
+  rejectComponentPromise,
+} from '@/composables/component-failure';
 import type { IAutoCompleteInputVueComponentProps } from '@/interfaces';
 import { $autocompletePromise } from '@/keys';
 import { onMounted, onUnmounted, provide, useTemplateRef, watch } from 'vue';
@@ -124,7 +128,12 @@ provide(props.autocompleteKey ?? $autocompletePromise, promise);
 watch(
   () => props.componentRestrictions,
   async (newValue, oldValue) => {
-    const autocomplete = await promise;
+    const autocomplete = await promise.catch(() => null);
+
+    if (autocomplete === null) {
+      // the setup failed and was already reported when the promise rejected
+      return;
+    }
 
     if (!autocomplete) {
       console.error('the autocomplete instance is not defined');
@@ -141,7 +150,11 @@ watch(
  * HOOKS
  ******************************************************************************/
 onMounted(() => {
-  useGoogleMapsApiPromiseLazy()
+  getGoogleMapsApiPromiseOrReject(
+    autocompletePromiseDeferred,
+    useGoogleMapsApiPromiseLazy,
+    promise,
+  )
     ?.then(async () => {
       const scopedInput = props.slotRef ?? gmvAutoCompleteInput.value;
 
@@ -217,7 +230,7 @@ onMounted(() => {
       autocompletePromiseDeferred.resolve(autocomplete);
     })
     .catch((error: unknown) => {
-      throw error;
+      rejectComponentPromise(autocompletePromiseDeferred, error, promise);
     });
 });
 

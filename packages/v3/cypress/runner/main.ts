@@ -12,6 +12,16 @@ declare global {
   }
 }
 
+// Specs load the default Maps channel unless they visit `/?mapsVersion=X.Y`.
+// Only the KmlLayer spec does, because KmlLayer was removed in Maps 3.66.
+const requestedMapsVersion = new URLSearchParams(window.location.search).get(
+  'mapsVersion',
+);
+const mapsVersion =
+  requestedMapsVersion !== null && /^\d+\.\d+$/.test(requestedMapsVersion)
+    ? requestedMapsVersion
+    : undefined;
+
 // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 window.app = createApp(App)
   .use(
@@ -23,6 +33,7 @@ window.app = createApp(App)
         key: import.meta.env.VITE_GOOGLE_API_KEY,
         libraries: 'places,visualization,drawing',
         mapIds: ['DEMO_MAP_ID'],
+        v: mapsVersion,
       },
     }),
   )

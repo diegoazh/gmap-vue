@@ -11,6 +11,26 @@ import {
   type MockComponentConstructorWithHTML,
 } from './mocks/global.mock';
 
+vi.mock('@googlemaps/markerclusterer', async (originalImport) => {
+  const original: Record<string, unknown> = await originalImport();
+
+  return {
+    ...original,
+    MarkerClusterer: function (options: Record<string, unknown>) {
+      if (clusterValues.failWith) {
+        throw clusterValues.failWith;
+      }
+      clusterValues.options = options;
+      this.clearMarkers = vi.fn();
+      this.setMap = vi.fn();
+      this.addListener = () => {
+        return undefined;
+      };
+    },
+  };
+});
+import { describeSetupFailure } from './mocks/setup-failure';
+
 describe('ClusterIcon component', () => {
   let Map: MockComponentConstructorWithHTML;
 
@@ -29,21 +49,6 @@ describe('ClusterIcon component', () => {
         }) as unknown as ComponentInstance<unknown>,
     );
     vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
-    vi.mock('@googlemaps/markerclusterer', async (originalImport) => {
-      const original: Record<string, unknown> = await originalImport();
-
-      return {
-        ...original,
-        MarkerClusterer: function (options: Record<string, unknown>) {
-          clusterValues.options = options;
-          this.clearMarkers = vi.fn();
-          this.setMap = vi.fn();
-          this.addListener = () => {
-            return undefined;
-          };
-        },
-      };
-    });
   });
 
   afterEach(() => {
@@ -131,5 +136,16 @@ describe('ClusterIcon component', () => {
     expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
       props.clusterKey,
     );
+  });
+});
+
+describe('ClusterIcon component setup failure', () => {
+  describeSetupFailure({
+    component: Cluster,
+    exposedPromise: 'clusterPromise',
+    keyProp: 'clusterKey',
+    source: 'map',
+    usesImportLibrary: false,
+    forceUpdate: true,
   });
 });

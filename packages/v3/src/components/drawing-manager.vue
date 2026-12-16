@@ -20,6 +20,7 @@ import {
   useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { IDrawingManagerVueComponentProps } from '@/interfaces';
 import type {
   ILegacyDrawingControlOptions,
@@ -249,8 +250,7 @@ mapPromise
       error instanceof Error
         ? error
         : createDrawingLibraryUnavailableError(error);
-    console.error(drawingError.message);
-    drawingPromiseDeferred.reject?.(drawingError);
+    rejectComponentPromise(drawingPromiseDeferred, drawingError, promise);
   });
 
 /*******************************************************************************
@@ -351,7 +351,12 @@ const addShape = async (shape: ILegacyOverlayCompleteEvent) => {
  * @public
  */
 const setDrawingMode = async (mode: google.maps.drawing.OverlayType | null) => {
-  const drawingManager = await promise;
+  const drawingManager = await promise.catch(() => null);
+
+  if (drawingManager === null) {
+    // the setup failed and was already reported when the promise rejected
+    return;
+  }
 
   if (!drawingManager) {
     console.error('the drawing manager is not defined');
@@ -406,7 +411,7 @@ const clearAll = () => {
 watch(
   () => props.drawingControlOptions,
   async (value, oldValue) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager) {
       if (value && value !== oldValue) {
@@ -421,7 +426,7 @@ watch(
 watch(
   () => props.position,
   async (value, oldValue) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager) {
       if (value && value !== oldValue) {
@@ -436,7 +441,7 @@ watch(
 watch(
   () => props.drawingModes,
   async (value, oldValue) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager) {
       if (value && value !== oldValue) {
@@ -451,7 +456,7 @@ watch(
 watch(
   () => props.drawingControlOptions,
   async (value) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager && value) {
       drawingManager.setOptions({ drawingControlOptions: value });
@@ -461,7 +466,7 @@ watch(
 watch(
   () => props.circleOptions,
   async (value) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager && value) {
       drawingManager.setOptions({ circleOptions: value });
@@ -471,7 +476,7 @@ watch(
 watch(
   () => props.markerOptions,
   async (value) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager && value) {
       drawingManager.setOptions({ markerOptions: value });
@@ -481,7 +486,7 @@ watch(
 watch(
   () => props.polygonOptions,
   async (value) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager && value) {
       drawingManager.setOptions({ polygonOptions: value });
@@ -491,7 +496,7 @@ watch(
 watch(
   () => props.polylineOptions,
   async (value) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager && value) {
       drawingManager.setOptions({ polylineOptions: value });
@@ -501,7 +506,7 @@ watch(
 watch(
   () => props.rectangleOptions,
   async (value) => {
-    const drawingManager = await promise;
+    const drawingManager = await promise.catch(() => undefined);
 
     if (drawingManager && value) {
       drawingManager.setOptions({ rectangleOptions: value });

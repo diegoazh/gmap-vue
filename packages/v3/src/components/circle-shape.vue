@@ -10,6 +10,7 @@ import {
   useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
+import { rejectComponentPromise } from '@/composables/component-failure';
 import type { ICircleShapeVueComponentProps } from '@/interfaces';
 import { $circleShapePromise } from '@/keys';
 import { inject, onUnmounted, provide } from 'vue';
@@ -154,7 +155,7 @@ mapPromise
     circlePromiseDeferred.resolve(circleShape);
   })
   .catch((error: unknown) => {
-    throw error;
+    rejectComponentPromise(circlePromiseDeferred, error, promise);
   });
 
 /*******************************************************************************
@@ -173,7 +174,7 @@ mapPromise
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
-  (await promise)?.setMap(null);
+  (await promise.catch(() => undefined))?.setMap(null);
   useDestroyPromisesOnUnmounted(props.circleKey ?? $circleShapePromise);
 });
 /*******************************************************************************
