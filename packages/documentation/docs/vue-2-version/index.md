@@ -9,7 +9,7 @@ sidebar_label: Introduction
 ## About GmapVue
 
 :::danger
-This Vue 2 package is legacy and no longer maintained because Vue 2 reached EOL.
+This Vue 2 package is discontinued because Vue 2 reached end of life on December 31st, 2023. It gets no new features or fixes.
 :::
 
 New applications should use [`@gmap-vue/v3`](/docs/vue-3-version/). Keep using this section only for existing Vue 2 applications that cannot migrate yet.
@@ -28,13 +28,13 @@ to [v0.10.8](https://github.com/xkjyeah/vue-google-maps/releases/tag/v0.10.8), b
 the last features** added to `vue2-google-maps` repository by the community developers in many PRs, that they can't
 landed in a new version of that project, for different reasons.
 
-That history explains why this package exists, but the Vue 2 package is now frozen. Use this documentation only for existing Vue 2 applications that cannot migrate yet.
+That history explains why this package exists, but the Vue 2 package is now discontinued. Use this documentation only for existing Vue 2 applications that cannot migrate yet.
 
 ## Breaking changes
 
 :::warning
 
-This legacy Vue 2 package is frozen and no v4 line is planned here. Use the Vue 3 package for current component names and new work.
+This Vue 2 package is discontinued and no v4 line is planned here. Use the Vue 3 package for current component names and new work.
 
 :::
 

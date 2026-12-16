@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Google Maps components and composables for Vue 3. The Vue 2 package is frozen and kept only for existing applications.
+  Google Maps components and composables for Vue 3. The Vue 2 package is discontinued: Vue 2 reached end of life on December 31st, 2023.
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 GmapVue is a pnpm monorepo that provides Vue wrappers for the Google Maps JavaScript API.
 
 - **Vue 3 package:** `@gmap-vue/v3`, the actively developed package.
-- **Vue 2 package:** `gmap-vue`, frozen and no longer actively maintained. Existing Vue 2 apps can keep using it, but migration to Vue 3 is recommended.
+- **Vue 2 package:** `gmap-vue`, discontinued because Vue 2 reached end of life on December 31st, 2023. It gets no new features or fixes. Existing Vue 2 apps can keep using it, but migration to Vue 3 is recommended.
 - **Documentation:** Docusaurus site published at <https://diegoazh.github.io/gmap-vue/>.
 
 The project is a maintained fork of `vue2-google-maps`, updated to support modern Vue, typed package entrypoints, and component-level access to Google Maps instances. Together, the two npm packages have about 1 million downloads a year.
@@ -33,7 +33,7 @@ The project is a maintained fork of `vue2-google-maps`, updated to support moder
 Start with the published docs:
 
 - [Vue 3 documentation](https://diegoazh.github.io/gmap-vue/docs/vue-3-version/)
-- [Vue 2 legacy documentation](https://diegoazh.github.io/gmap-vue/docs/vue-2-version/)
+- [Vue 2 documentation (discontinued)](https://diegoazh.github.io/gmap-vue/docs/vue-2-version/)
 - [Component API reference](https://diegoazh.github.io/gmap-vue/docs/vue-3-version/api/components/)
 
 ## Packages
@@ -41,7 +41,7 @@ Start with the published docs:
 | Package | Location | Status | Purpose |
 | --- | --- | --- | --- |
 | `@gmap-vue/v3` | `packages/v3` | Active | Vue 3 plugin, components, composables, keys, interfaces, and types. |
-| `gmap-vue` | `packages/v2` | Frozen legacy | Vue 2 plugin kept for existing applications. No active maintenance; migrate to `@gmap-vue/v3` when possible. |
+| `gmap-vue` | `packages/v2` | Discontinued | Vue 2 plugin kept for existing applications. Vue 2 reached end of life on December 31st, 2023; migrate to `@gmap-vue/v3` when possible. |
 | `docs` | `packages/documentation` | Active | Docusaurus documentation site. |
 
 ## Install

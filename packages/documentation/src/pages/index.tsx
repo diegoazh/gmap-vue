@@ -32,7 +32,7 @@ function HomepageHeader() {
 						className={clsx("button button--lg", styles.secondaryButton)}
 						to="/docs/vue-2-version/"
 					>
-						Vue 2 legacy docs
+						Vue 2 docs (discontinued)
 					</Link>
 				</div>
 			</div>

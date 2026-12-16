@@ -2,7 +2,7 @@
 
 ## How to Use This Guide
 
-- Start here for repository-wide norms. GmapVue is a pnpm monorepo with Vue 3, Vue 2 legacy, and Docusaurus packages.
+- Start here for repository-wide norms. GmapVue is a pnpm monorepo with Vue 3, Vue 2 (discontinued), and Docusaurus packages.
 - Use `.github/copilot-instructions.md` for detailed setup, CI behavior, known warnings, and validation commands.
 - Package-specific guidance in this file applies when the changed files are under the matching package.
 - If guidance conflicts, prefer the most specific package section, then `.github/copilot-instructions.md`, then this file.
@@ -14,7 +14,7 @@ Use these project roles as on-demand skills when planning, implementing, reviewi
 | Skill | Use When | Primary Paths |
 | --- | --- | --- |
 | `Vue3PluginExpert` | Vue 3 plugin, components, composables, TypeScript, Google Maps API wrappers | `packages/v3/` |
-| `Vue2PluginExpert` | Vue 2 legacy plugin maintenance and compatibility | `packages/v2/` |
+| `Vue2PluginExpert` | Vue 2 plugin (discontinued): compatibility and care | `packages/v2/` |
 | `DocumentationExpert` | Docusaurus guides, API reference, homepage, navigation, docs build | `packages/documentation/` |
 | `TestingExpert` | Vitest, Cypress, Google Maps mocks, e2e runner | `packages/v3/tests/`, `packages/v3/cypress/` |
 | `BuildConfigExpert` | Vite/Rollup, package exports, declarations, bundle outputs | `packages/v3/vite.config.ts`, `packages/v2/rollup.config.js` |
@@ -41,7 +41,7 @@ When performing these actions, load or apply the corresponding guidance first.
 | Component | Location | Tech Stack | Status |
 | --- | --- | --- | --- |
 | Vue 3 plugin | `packages/v3/` | Vue 3, TypeScript, Vite, Vitest, Cypress | Active |
-| Vue 2 plugin | `packages/v2/` | Vue 2, JavaScript, Rollup | Legacy maintenance |
+| Vue 2 plugin | `packages/v2/` | Vue 2, JavaScript, Rollup | Discontinued |
 | Documentation | `packages/documentation/` | Docusaurus 3, React, TypeScript | Active |
 | OpenSpec / Gentle AI artifacts | `openspec/`, `.atl/` | SDD/OpenSpec, skill registry | Tracked project context |
 
@@ -91,14 +91,14 @@ pnpm run --filter docs build
 
 ## Vue 2 Package Guidelines
 
-- Treat `packages/v2` as legacy maintenance.
+- Treat `packages/v2` as discontinued: Vue 2 reached end of life on December 31st, 2023.
 - Preserve backwards compatibility and Vue 2 idioms.
 - Check inline TODO/HACK comments before changing related code.
 - Tests are placeholder-only, so validate with build/lint and careful manual reasoning.
 
 ## Documentation Guidelines
 
-- Vue 3 is the primary user journey. Vue 2 is legacy but remains available.
+- Vue 3 is the primary user journey. Vue 2 is discontinued but remains available.
 - Prefer task-first guides before API reference pages.
 - Examples must use documented package entrypoints and current source behavior.
 - Be explicit about Google Maps API key security, billing-sensitive calls, and optional library loading.
@@ -174,4 +174,4 @@ If e2e cannot run because of missing credentials or external Google Cloud billin
 
 - Google Maps e2e tests require a valid API key and enabled billing.
 - `BillingNotEnabledMapError` indicates external Google Cloud billing setup, not necessarily a code failure.
-- Legacy Vue 2 docs/code may contain old references; avoid broad cleanup unless it is the PR scope.
+- Vue 2 docs/code may contain old references; avoid broad cleanup unless it is the PR scope.

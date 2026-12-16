@@ -9,7 +9,7 @@ sidebar_label: Introduction
 [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/gmap-vue/badge)](https://www.jsdelivr.com/package/npm/gmap-vue)
 
 :::danger
-The Vue 2 package is frozen and no longer actively maintained because Vue 2 reached EOL.
+The Vue 2 package is discontinued because Vue 2 reached end of life on December 31st, 2023. It gets no new features or fixes.
 :::
 
 Use this API documentation only for existing Vue 2 applications that cannot migrate yet. New applications should use [`@gmap-vue/v3`](/docs/vue-3-version/).

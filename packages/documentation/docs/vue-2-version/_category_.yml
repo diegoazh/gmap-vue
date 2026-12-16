@@ -1,9 +1,9 @@
-label: Vue 2 Legacy
+label: Vue 2 (discontinued)
 position: 2
 collapsible: true
 collapsed: true
 link:
   slug: vue-2-docs
   type: generated-index
-  title: Vue 2 legacy documentation
-  description: Legacy documentation for existing Vue 2 applications. New applications should use the Vue 3 plugin.
+  title: Vue 2 documentation (discontinued)
+  description: Documentation for the discontinued Vue 2 package, for existing Vue 2 applications. New applications should use the Vue 3 plugin.
