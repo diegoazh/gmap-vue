@@ -18,7 +18,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   onMountedResizeBusHook,
-  onUnmountedResizeBusHook,
   twoWayBindingWrapper,
   useComponentPromiseFactory,
   useGoogleMapsApiPromiseLazy,
@@ -42,7 +41,7 @@ import {
   computed,
   onBeforeUnmount,
   onMounted,
-  onUnmounted,
+  nextTick,
   provide,
   useTemplateRef,
   watch,
@@ -221,8 +220,7 @@ provide(defineMapKey() || $mapPromise, promise);
 /*******************************************************************************
  * RESIZE BUS
  ******************************************************************************/
-const { currentResizeBus, _delayedResizeCallback } = useResizeBus();
-const { _resizeCallback } = useResizeBus();
+const { currentResizeBus } = useResizeBus();
 
 /**
  * This method trigger the resize event of Google Maps
@@ -265,6 +263,28 @@ function resizePreserveCenter(): void {
     .catch((error: unknown) => {
       console.error(error);
     });
+}
+
+/**
+ * Resizes this map and keeps its center, it is the one that the map runs when
+ * its resize bus emits `resize`
+ * @method _resizeCallback
+ * @returns {void}
+ * @public
+ */
+function _resizeCallback(): void {
+  resizePreserveCenter();
+}
+
+/**
+ * Runs `_resizeCallback` of this map after `nextTick`
+ * @method _delayedResizeCallback
+ * @returns {Promise<void>}
+ * @public
+ */
+async function _delayedResizeCallback(): Promise<void> {
+  await nextTick();
+  _resizeCallback();
 }
 
 /*******************************************************************************
@@ -431,12 +451,13 @@ onMounted(() => {
 
       ownMap = mapInstance;
 
-      onMountedResizeBusHook(props, resizePreserveCenter);
-
       // the map can outlive this component: what is added to it here is
       // removed (listeners) and stopped (watchers) when the component goes
       const readyMap = mapInstance;
       disposer.run(() => {
+        // this map listens to `resize` on its own bus, and leaves it first
+        onMountedResizeBusHook(props, _resizeCallback);
+
         const mapLayerPropsConfig = getComponentPropsConfig('GmvMap');
         const mapLayerEventsConfig = getComponentEventsConfig('GmvMap', 'auto');
 
@@ -541,10 +562,6 @@ onBeforeUnmount(async () => {
   if (mapInstance) {
     leaveFreeMap(getRecycleKey(), mapInstance, mapInstance.getDiv());
   }
-});
-
-onUnmounted(() => {
-  onUnmountedResizeBusHook();
 });
 
 /*******************************************************************************

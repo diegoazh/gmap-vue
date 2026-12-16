@@ -30,6 +30,15 @@
       />
     </div>
 
+    <div>
+      <!-- emits `resize` on a custom bus, the map answers to it -->
+      <button id="emit-resize" @click="resizeBus.emit('resize')">
+        Emit resize on the bus
+      </button>
+      Resize events of the map:
+      <span id="resize-events">{{ resizeEvents }}</span>
+    </div>
+
     <br />
 
     <div class="flex-container">
@@ -37,6 +46,7 @@
         <gmv-map
           :center="mapCenter"
           :zoom="12"
+          :resize-bus="resizeBus"
           class="map-container"
           @center_changed="updateCenter"
           @idle="sync"
@@ -56,6 +66,8 @@
 </template>
 
 <script>
+import mitt from 'mitt';
+import { markRaw } from 'vue';
 import { useMapPromise } from '../../../dist/composables.es';
 
 export default {
@@ -74,7 +86,16 @@ export default {
         pitch: 0,
         heading: 0,
       },
+      resizeBus: markRaw(mitt()),
+      resizeEvents: 0,
     };
+  },
+  async mounted() {
+    const map = await useMapPromise();
+    // counts the `resize` events that the map receives
+    google.maps.event.addListener(map, 'resize', () => {
+      this.resizeEvents += 1;
+    });
   },
   onMounted() {
     this.sync();

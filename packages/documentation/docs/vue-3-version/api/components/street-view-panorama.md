@@ -102,9 +102,9 @@ These events are not `v-model` updates. Use them to update your own state only w
 | `streetViewPanoramaPromise` | `Promise<google.maps.StreetViewPanorama \| undefined>` | Resolves to the underlying Google StreetViewPanorama instance. |
 | `resize()` | `() => Promise<void>` | Triggers the Google `resize` event on the panorama instance. |
 | `resizePreserveCenter()` | `() => Promise<void>` | Triggers resize and restores the previous Street View position when available. |
-| `currentResizeBus` | `() => void` | Resize bus callback. |
-| `_resizeCallback` | `() => void` | Internal resize callback exposed by the component. |
-| `_delayedResizeCallback` | `() => Promise<void>` | Delayed resize callback exposed by the component. |
+| `currentResizeBus` | `Ref<Emitter<Record<EventType, unknown>> \| undefined>` | The bus of the last map that was set up. The panorama does not listen to it. |
+| `_resizeCallback` | `() => void` | Resizes this panorama and keeps its position. |
+| `_delayedResizeCallback` | `() => Promise<void>` | Does the same after `nextTick`. |
 | `gmvStreetViewPanorama` | `Readonly<ShallowRef<HTMLDivElement \| null>>` | Template ref for the panorama container element. |
 
 ```vue showLineNumbers

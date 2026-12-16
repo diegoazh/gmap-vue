@@ -142,9 +142,37 @@ The `saveLazyPromiseAndFinalOptions` is internal and it is not exposed by the pl
 
 ## `useResizeBus`
 
-This composable returns the `currentResizeBus`, `_resizeCallback`, `_delayedResizeCallback`. If you provide your own resize bus through the `GmvMap` component props, it should be assigned to the `currentResizeBus` otherwise the `defaultResizeBus` (a mitt object) should be assigned to it.
+Every `GmvMap` listens to `resize` on a bus, the `resizeBus` prop or, when it has none, the default bus of the plugin, and answers by resizing itself and keeping its center. See the `resizeBus` prop of [`GmvMap`](./components/map.md).
 
-You can use it in the following way
+Google Maps already resizes the map when its container changes, so you only need the bus for special cases. To use your own bus, create a [mitt](https://github.com/developit/mitt) emitter and pass it to the map. Install `mitt` in your project to import it (`npm install mitt`).
+
+```vue showLineNumbers
+<script setup lang="ts">
+import mitt from "mitt";
+
+const resizeBus = mitt();
+
+// call it when the container of the map changed its size
+function onPanelToggled() {
+  resizeBus.emit("resize");
+}
+</script>
+
+<template>
+  <button @click="onPanelToggled">Toggle panel</button>
+  <gmv-map :center="{ lat: 40.7, lng: -74 }" :zoom="8" :resize-bus="resizeBus" />
+</template>
+```
+
+To use the default bus, leave the prop out and emit on `$gmapDefaultResizeBus`, that the plugin adds to `app.config.globalProperties`:
+
+```vue showLineNumbers
+<button @click="$gmapDefaultResizeBus.emit('resize')">Resize the maps</button>
+```
+
+The maps that use the same bus all answer. Do not emit `resize` on the bus from a handler of the `resize` event of the map itself: it would never end. Do not call `off('resize')` or `all.clear()` on a bus that maps use: each map removes only its own handler when it leaves the bus.
+
+The composable returns `currentResizeBus`, `_resizeCallback` and `_delayedResizeCallback`:
 
 ```ts showLineNumbers
 import { useResizeBus } from "@gmap-vue/v3/composables";
@@ -152,60 +180,13 @@ import { useResizeBus } from "@gmap-vue/v3/composables";
 const { currentResizeBus, _resizeCallback, _delayedResizeCallback } =
   useResizeBus();
 
-currentResizeBus.emit("foo", { a: "b" });
+// currentResizeBus is a ref: the bus of the last map that was set up
+currentResizeBus.value?.emit("resize");
 ```
 
-The `_resizeCallback` is a function used to preserve the map center when it is resized. The `_delayedResizeCallback` use the `nextTick` function to call the `_resizeCallback` in the next change.
-
-### `useResizeBus` API
-
-```ts showLineNumbers
-// this code is executed when the GmvMap component is initialized
-
-const currentResizeBus = ref<Emitter<Record<EventType, unknown>> | undefined>();
-let _resizeCallback: () => void;
-let _delayedResizeCallback: () => Promise<void>;
-
-// ...
-
-if (!props.resizeBus) {
-  currentResizeBus.value = defaultResizeBus; // default resize bus is mitt();
-}
-
-if (props.resizeBus) {
-  currentResizeBus.value = props.resizeBus; // your custom resize bus
-}
-
-_resizeCallback = (): void => {
-  resizeFn();
-};
-
-_delayedResizeCallback = (): Promise<void> => {
-  return nextTick(() => _resizeCallback());
-};
-
-// ...
-
-/**
- * @typedef ResizeBus
- * @property {() => void} currentResizeBus
- * @property {() => void} _resizeCallback
- * @property {() => void} _delayedResizeCallback
- */
-/**
- * this function returns the rezise bus functions
- *
- * @public
- * @returns {ResizeBus}
- */
-export function useResizeBus() {
-  return {
-    currentResizeBus,
-    _resizeCallback,
-    _delayedResizeCallback,
-  };
-}
-```
+- `currentResizeBus` is a `ref` with the bus of the last map that was set up (`undefined` before any map).
+- `_resizeCallback` resizes the last map that was set up and keeps its center. `_delayedResizeCallback` does it after `nextTick`.
+- To act on one particular map use the `_resizeCallback` and `_delayedResizeCallback` that `GmvMap` exposes, they belong to that map.
 
 ## `useMapPromise`
 

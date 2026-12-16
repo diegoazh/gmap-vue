@@ -1,19 +1,25 @@
 import type { Emitter, EventType } from 'mitt';
 import mitt from 'mitt';
-import { nextTick, ref, watch } from 'vue';
+import { nextTick, onScopeDispose, ref, watch } from 'vue';
 
 const defaultResizeBus = mitt();
+/** The bus of the last map that was set up. */
 const currentResizeBus = ref<Emitter<Record<EventType, unknown>> | undefined>();
-let _resizeCallback: () => void;
-let _delayedResizeCallback: () => void;
+/** The resize function of the last map that was set up. */
+let lastResizeFn: (() => void) | undefined;
 
 /**
- * This function should be used to set and use the defined resize bus function
- * the default one or a custom one
+ * Makes a map listen to `resize` on its own bus: `props.resizeBus` or, when
+ * there is none, the default bus. When the event arrives, the map runs
+ * `resizeFn` once after `nextTick`. When the prop changes, the map leaves the
+ * old bus and joins the new one.
  *
- * @param {google.maps.Map} map - The Google Maps instance
+ * It must run inside the effect scope of the map (`useListenerDisposer().run`)
+ * so that the map leaves its bus, with `off(event, handler)` and nothing else,
+ * when that scope stops. An event that waits for `nextTick` then does nothing.
+ *
  * @param {Object} props - The Vue props of MapLayer component
- * @param {() => void} resizeFn - The resize function that _resizeCallback function should use
+ * @param {() => void} resizeFn - The resize function of the map
  *
  * @internal
  */
@@ -21,60 +27,51 @@ export function onMountedResizeBusHook(
   props: { resizeBus?: Emitter<Record<EventType, unknown>> },
   resizeFn: () => void,
 ) {
-  if (!props.resizeBus) {
-    currentResizeBus.value = defaultResizeBus;
-  }
+  let bus: Emitter<Record<EventType, unknown>> | undefined;
+  let isActive = true;
 
-  if (props.resizeBus) {
-    currentResizeBus.value = props.resizeBus;
-  }
-
-  _resizeCallback = (): void => {
-    resizeFn();
-  };
-
-  _delayedResizeCallback = (): void => {
+  const delayedResize = (): void => {
     nextTick()
       .then(() => {
-        _resizeCallback();
+        if (isActive) {
+          resizeFn();
+        }
       })
       .catch((error: unknown) => {
         console.error(error);
       });
   };
 
-  watch(
-    () => props.resizeBus,
-    (newVal) => {
-      currentResizeBus.value = newVal;
-    },
-  );
+  const join = (next: Emitter<Record<EventType, unknown>> | undefined) => {
+    bus?.off('resize', delayedResize);
+    bus = next ?? defaultResizeBus;
+    bus.on('resize', delayedResize);
+    currentResizeBus.value = bus;
+  };
 
-  watch(
-    () => currentResizeBus,
-    (newVal, oldVal) => {
-      if (oldVal.value) {
-        oldVal.value.off('resize', _delayedResizeCallback);
-      }
+  lastResizeFn = resizeFn;
+  join(props.resizeBus);
+  watch(() => props.resizeBus, join);
 
-      if (newVal.value) {
-        newVal.value.on('resize', _delayedResizeCallback);
-      }
-    },
-  );
+  onScopeDispose(() => {
+    isActive = false;
+    bus?.off('resize', delayedResize);
+    bus = undefined;
+
+    if (lastResizeFn === resizeFn) {
+      lastResizeFn = undefined;
+    }
+  });
 }
 
 /**
- * Function that should be used on MapLayer component on unmount hook
- *
- * @returns void
+ * Kept so that the exports do not change. A map leaves its bus when its effect
+ * scope stops (see `onMountedResizeBusHook`), so this does nothing.
  *
  * @internal
  */
 export function onUnmountedResizeBusHook() {
-  if (currentResizeBus.value) {
-    currentResizeBus.value.off('resize', _delayedResizeCallback);
-  }
+  // nothing to do: the map already left its bus
 }
 
 /**
@@ -88,11 +85,23 @@ export function useDefaultResizeBus() {
   return defaultResizeBus;
 }
 
+const _resizeCallback = (): void => {
+  lastResizeFn?.();
+};
+
+const _delayedResizeCallback = (): void => {
+  nextTick()
+    .then(_resizeCallback)
+    .catch((error: unknown) => {
+      console.error(error);
+    });
+};
+
 /**
  * @typedef ResizeBus
- * @property {() => void} currentResizeBus
- * @property {() => void} _resizeCallback
- * @property {() => void} _delayedResizeCallback
+ * @property {Ref} currentResizeBus The bus of the last map that was set up
+ * @property {() => void} _resizeCallback Resizes the last map that was set up
+ * @property {() => void} _delayedResizeCallback The same, after `nextTick`
  */
 /**
  * this function returns the rezise bus functions
