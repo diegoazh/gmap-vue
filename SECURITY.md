@@ -20,14 +20,17 @@ Never include a real API key.
 
 ## What to expect
 
-One person maintains this project in their free time, so there are no
-guaranteed times:
+Thank you for taking the time to report a problem and for helping to keep
+GmapVue safe for everyone.
 
-- We try to answer within 30 days, but it can take much longer.
-- A confirmed vulnerability is fixed in a new release, without a fixed date.
-- When the fix is released, we publish an advisory, with credit if you want it.
+GmapVue is maintained by volunteers in their free time, so an answer may take a
+while. We read every report, and we do our best to fix confirmed
+vulnerabilities within 30 days when possible.
 
-There is no bug bounty program.
+When a fix is released, we publish an advisory, and we are happy to credit you
+if you wish.
+
+We can't offer a bug bounty, but we truly appreciate your help.
 
 ## Scope
 
