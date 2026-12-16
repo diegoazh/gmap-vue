@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/diegoazh/gmap-vue/security/advisories/new
+    about: Do not open a public issue. Report vulnerabilities privately on GitHub. Only the maintainer can see the report.
