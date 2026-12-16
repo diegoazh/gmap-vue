@@ -1,3 +1,11 @@
+## [2.2.3](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.2.2...gmv3_v2.2.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **v3:** publish types that work with current google maps typings ([df06f48](https://github.com/diegoazh/gmap-vue/commit/df06f48493bb074728ebd9b704d8fca868eb34b4))
+* **v3:** report component setup failures instead of leaving promises pending ([8980718](https://github.com/diegoazh/gmap-vue/commit/898071819551305c6c6ad984a35fe6ea21fc4ee5))
+
 ## [2.2.2](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.2.1...gmv3_v2.2.2) (2026-07-15)
 
 
