@@ -143,9 +143,7 @@ watch(
 onMounted(() => {
   useGoogleMapsApiPromiseLazy()
     ?.then(async () => {
-      const scopedInput = props.slotRef
-        ? props.slotRef
-        : gmvAutoCompleteInput.value;
+      const scopedInput = props.slotRef ?? gmvAutoCompleteInput.value;
 
       if (!scopedInput) {
         throw new Error(

@@ -54,9 +54,7 @@ declare module 'vue' {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var GoogleMapsApi: IGoogleMapsApiObject | undefined;
-  // eslint-disable-next-line no-var
   var GoogleMapsCallback: () => void;
 
   interface Window {
@@ -64,7 +62,7 @@ declare global {
     GoogleMapsCallback: () => unknown;
     google?: TGlobalGoogleObject;
 
-    [key: string | number | symbol]: unknown;
+    [key: string | symbol]: unknown;
   }
 }
 
@@ -97,7 +95,7 @@ function getGoogleMapsAPI(): false | TGlobalGoogleObject {
     return false;
   }
 
-  return googleObject as TGlobalGoogleObject;
+  return googleObject;
 }
 
 function createGoogleMapsApiState(): IGoogleMapsApiObject {

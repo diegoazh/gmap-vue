@@ -10,7 +10,7 @@
 
 **Key Technologies:**
 
-- Package Manager: **pnpm 11.7.0** (specified in `packageManager` field)
+- Package Manager: **pnpm 11.29.1** (specified in `packageManager` field)
 - Node Version: **LTS (latest)** - specified in `.node-version` as `24`
 - CI uses: **Node 22.x and 24.x**. pnpm 11 requires Node >=22.13.
 - Build Tools: Vite (v3), Rollup (v2), TypeScript, Vue SFC compiler

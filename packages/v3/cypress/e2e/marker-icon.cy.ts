@@ -27,8 +27,10 @@ function triggerFirstMarkerDragend(): void {
   cy.window()
     .should((win) => {
       const markerWindow = win as CypressMarkerWindow;
-      expect(markerWindow.__mapMarkers__?.[0], 'first marker instance').not.to
-        .be.undefined;
+      expect(
+        markerWindow.__mapMarkers__?.[0],
+        'first marker instance',
+      ).not.to.equal(undefined);
     })
     .then((win) => {
       const markerWindow = win as CypressMarkerWindow;

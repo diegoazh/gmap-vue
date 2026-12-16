@@ -106,6 +106,23 @@ const resultConfig = tsEslint.config(
       pluginCypress,
     },
   },
+
+  // Keep this last so no earlier config (configVueTS, etc.) can override it.
+  // The library deliberately wraps Google Maps APIs that Google has deprecated
+  // (Marker, KmlLayer, Autocomplete, ...), so the findings stay visible as
+  // warnings without blocking lint, commits or CI.
+  {
+    files: [
+      'src/**/*.{ts,vue}',
+      'tests/**/*.ts',
+      'cypress/**/*.ts',
+      'cypress.config.ts',
+      'env.d.ts',
+    ],
+    rules: {
+      '@typescript-eslint/no-deprecated': 'warn',
+    },
+  },
 );
 
 export default resultConfig;

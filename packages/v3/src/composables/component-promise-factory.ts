@@ -108,10 +108,7 @@ export function useComponentPromiseFactory<T>(
   const promiseDeferred = usePromiseDeferred(key);
   const promise = usePromise(key);
 
-  return { promiseDeferred, promise } as {
-    promiseDeferred: PromiseDeferred<T>;
-    promise: Promise<T | undefined>;
-  };
+  return { promiseDeferred, promise };
 }
 
 /**
@@ -154,8 +151,7 @@ export function useAutocompletePromise(
  */
 export function useMapPromise(
   key:
-    | string
-    | InjectionKey<Promise<google.maps.Map | undefined>> = $mapPromise,
+    string | InjectionKey<Promise<google.maps.Map | undefined>> = $mapPromise,
 ): Promise<google.maps.Map | undefined> {
   return usePromise<google.maps.Map>(key);
 }

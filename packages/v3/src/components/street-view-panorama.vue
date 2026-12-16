@@ -176,9 +176,11 @@ const finalLat = computed(() => {
     return;
   }
 
+  /* eslint-disable @typescript-eslint/unbound-method -- false positive: the typeof check narrows the else branch to a number, and the call is `props.position.lat()` on its own object */
   return typeof props.position.lat === 'function'
     ? props.position.lat()
     : props.position.lat;
+  /* eslint-enable @typescript-eslint/unbound-method */
 });
 const finalLng = computed(() => {
   if (!props.position) {
@@ -186,9 +188,11 @@ const finalLng = computed(() => {
     return;
   }
 
+  /* eslint-disable @typescript-eslint/unbound-method -- false positive: the typeof check narrows the else branch to a number, and the call is `props.position.lng()` on its own object */
   return typeof props.position.lng === 'function'
     ? props.position.lng()
     : props.position.lng;
+  /* eslint-enable @typescript-eslint/unbound-method */
 });
 const finalLatLng = computed(
   () =>

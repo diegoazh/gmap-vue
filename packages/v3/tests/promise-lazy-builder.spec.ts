@@ -10,14 +10,12 @@ describe('promise-lazy-builder', () => {
       f: () => Promise<TGlobalGoogleObject | undefined>,
     ) => void;
     useGoogleMapsApiPromiseLazy: () =>
-      | Promise<TGlobalGoogleObject | undefined>
-      | undefined;
+      Promise<TGlobalGoogleObject | undefined> | undefined;
   };
 
   beforeEach(async () => {
-    promiseLazyBuilder = await import(
-      '../src/composables/promise-lazy-builder'
-    );
+    promiseLazyBuilder =
+      await import('../src/composables/promise-lazy-builder');
     vi.clearAllMocks();
     vi.resetModules();
   });
@@ -31,8 +29,8 @@ describe('promise-lazy-builder', () => {
     promiseLazyBuilder.usePluginOptions();
 
     // Assert
-    expect(console.warn).toBeCalledTimes(1);
-    expect(console.warn).toBeCalledWith(message);
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenCalledWith(message);
   });
 
   test('should return the options passed to the plugin when it is initialized', () => {

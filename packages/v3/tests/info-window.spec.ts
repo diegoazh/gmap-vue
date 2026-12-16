@@ -135,10 +135,10 @@ describe('InfoWindow component', () => {
     // give
     const marker = {
       position: { lat: 47.376332, lng: 8.547511 },
-    } as google.maps.marker.AdvancedMarkerElement;
+    } as unknown as google.maps.marker.AdvancedMarkerElement;
     const nextMarker = {
       position: { lat: 47.374592, lng: 8.548867 },
-    } as google.maps.marker.AdvancedMarkerElement;
+    } as unknown as google.maps.marker.AdvancedMarkerElement;
     const wrapper = mount(InfoWindow, {
       props: {
         marker,
@@ -154,8 +154,7 @@ describe('InfoWindow component', () => {
 
     // then
     const openCalls = infoWindowValues.open?.mock.calls as
-      | [[{ map?: unknown; anchor?: unknown }], ...unknown[][]]
-      | undefined;
+      [[{ map?: unknown; anchor?: unknown }], ...unknown[][]] | undefined;
     expect(openCalls?.at(-1)?.[0]).toMatchObject({
       map: expect.anything() as unknown,
       anchor: nextMarker,

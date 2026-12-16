@@ -3,6 +3,17 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { IGmapVuePluginOptions } from '../src/interfaces/gmap-vue.interface';
 import type { TGoogleMapsAPIInitializerFn } from '../src/types/gmap-vue.type';
 
+vi.mock('../src/composables', async (originalImport) => {
+  const original: Record<string, unknown> = await originalImport();
+
+  return {
+    ...original,
+    usePluginOptions: vi
+      .fn()
+      .mockReturnValue({ load: { key: 'abc', mapId: 'test' } }),
+  };
+});
+
 describe('google-maps-api-initializer.ts', () => {
   let initializer: { googleMapsApiInitializer: TGoogleMapsAPIInitializerFn };
   let spy: MockInstance;
@@ -10,19 +21,8 @@ describe('google-maps-api-initializer.ts', () => {
   let googleMapScript: HTMLElement;
 
   beforeEach(async () => {
-    vi.mock('../src/composables', async (originalImport) => {
-      const original: Record<string, unknown> = await originalImport();
-
-      return {
-        ...original,
-        usePluginOptions: vi
-          .fn()
-          .mockReturnValue({ load: { key: 'abc', mapId: 'test' } }),
-      };
-    });
-    initializer = await import(
-      '../src/composables/google-maps-api-initializer'
-    );
+    initializer =
+      await import('../src/composables/google-maps-api-initializer');
     vi.resetModules();
 
     spy = vi.spyOn(globalThis.document.head, 'appendChild');

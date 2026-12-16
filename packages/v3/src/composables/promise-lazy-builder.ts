@@ -11,8 +11,7 @@ import { getLazyValue } from './helpers';
 
 let $finalOptions: IGmapVuePluginOptions | undefined;
 let $googleMapsApiPromiseLazy:
-  | TLazyValueGetterFn<TGlobalGoogleObject | undefined>
-  | undefined;
+  TLazyValueGetterFn<TGlobalGoogleObject | undefined> | undefined;
 
 const googleMapsReadyCallbacks = new Set<() => void>();
 
@@ -175,8 +174,7 @@ export function saveLazyPromiseAndFinalOptions(
 }
 
 function useInjectedGoogleMapsApiPromiseLazy():
-  | TLazyValueGetterFn<TGlobalGoogleObject | undefined>
-  | undefined {
+  TLazyValueGetterFn<TGlobalGoogleObject | undefined> | undefined {
   if (!getCurrentInstance()) {
     return undefined;
   }
@@ -201,8 +199,7 @@ function useInjectedPluginOptions(): IGmapVuePluginOptions | undefined {
  * @returns {Promise<any>}
  */
 export function useGoogleMapsApiPromiseLazy():
-  | Promise<TGlobalGoogleObject | undefined>
-  | undefined {
+  Promise<TGlobalGoogleObject | undefined> | undefined {
   const googleMapsApiPromiseLazy =
     useInjectedGoogleMapsApiPromiseLazy() ?? $googleMapsApiPromiseLazy;
 

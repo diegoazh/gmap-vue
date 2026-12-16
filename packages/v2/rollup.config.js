@@ -4,7 +4,7 @@ import json from '@rollup/plugin-json';
 import resolve from '@rollup/plugin-node-resolve';
 import copy from 'rollup-plugin-copy';
 import css from 'rollup-plugin-css-only';
-import { terser } from 'rollup-plugin-terser';
+import terser from '@rollup/plugin-terser';
 import vue from 'rollup-plugin-vue';
 
 export default {
