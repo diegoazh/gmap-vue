@@ -34,6 +34,8 @@ import '${PACKAGE_NAME}';
 import { $gmapApiPromiseLazy } from '${PACKAGE_NAME}/keys';
 import { googleMapsApiInitializer } from '${PACKAGE_NAME}/composables';
 import type {
+  IAutoCompleteInputVueComponentProps,
+  IAutocompleteNearby,
   IGmapVueElementOptions,
   ILoadPluginOptions,
   IVueProp,
@@ -80,6 +82,20 @@ export type PropChecks = [
   Assert<NotAny<MappedProps['noBind']>>,
   Assert<Extends<MappedProps['noBind'], string[]>>,
   Assert<Extends<MappedProps['trackProperties'], Record<string, string[]>>>,
+];
+
+// IAutocompleteNearby, the value of the nearby prop of GmvAutocomplete
+type NearbyProp = NonNullable<IAutoCompleteInputVueComponentProps['nearby']>;
+
+export type NearbyChecks = [
+  Assert<NotAny<IAutocompleteNearby>>,
+  Assert<NotAny<NearbyProp>>,
+  Assert<Extends<NearbyProp, IAutocompleteNearby>>,
+  Assert<Extends<IAutocompleteNearby, NearbyProp>>,
+  Assert<NotAny<IAutocompleteNearby['center']>>,
+  Assert<Extends<IAutocompleteNearby['center'], google.maps.LatLng | google.maps.LatLngLiteral>>,
+  Assert<Extends<google.maps.LatLngLiteral, IAutocompleteNearby['center']>>,
+  Assert<Extends<IAutocompleteNearby['radius'], number>>,
 ];
 
 // googleMapsApiInitializer

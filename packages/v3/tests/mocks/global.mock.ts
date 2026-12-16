@@ -20,12 +20,28 @@ export const autocompleteValues: {
   options?: Record<string, unknown>;
   placeChanged?: () => void;
   setComponentRestrictions: ReturnType<typeof vi.fn>;
+  setBounds: ReturnType<typeof vi.fn>;
+  setOptions: ReturnType<typeof vi.fn>;
 } = {
   input: undefined,
   options: undefined,
   placeChanged: undefined,
   setComponentRestrictions: vi.fn(),
+  setBounds: vi.fn(),
+  setOptions: vi.fn(),
 };
+
+/** What the mocked `google.maps.Circle#getBounds()` returns for a circle. */
+export const circleBoundsOf = (
+  options?: Record<string, unknown>,
+): { circle: { center: unknown; radius: unknown } } => ({
+  circle: { center: options?.center, radius: options?.radius },
+});
+
+export const circleBoundsValues: {
+  /** the options of every `new google.maps.Circle()` made without a map */
+  created: Record<string, unknown>[];
+} = { created: [] };
 
 export const mapValues: {
   input?: unknown;
@@ -133,7 +149,10 @@ export const streetViewValues: {
 
 export const googleMock = {
   maps: {
-    importLibrary: (): {
+    importLibrary: (
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _name?: string,
+    ): {
       Autocomplete: MockComponentConstructorWithHTML;
       Map: MockComponentConstructorWithHTML;
       AdvancedMarkerElement: MockComponentConstructorWithoutHTML;
@@ -156,6 +175,8 @@ export const googleMock = {
         this.getPlace = vi.fn().mockReturnValue(valueMocks.place);
         this.setComponentRestrictions =
           autocompleteValues.setComponentRestrictions;
+        this.setBounds = autocompleteValues.setBounds;
+        this.setOptions = autocompleteValues.setOptions;
         this.addListener = (name: string, cbk: () => void) => {
           if (name === 'place_changed') {
             autocompleteValues.placeChanged = cbk;
@@ -199,6 +220,8 @@ export const googleMock = {
       },
       Circle: function (options?: Record<string, unknown>) {
         circleValues.options = options;
+        circleBoundsValues.created.push({ ...options });
+        this.getBounds = () => circleBoundsOf(options);
         this.addListener = () => {
           return undefined;
         };

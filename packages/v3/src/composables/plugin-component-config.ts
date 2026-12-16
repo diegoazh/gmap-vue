@@ -109,7 +109,7 @@ const componentConfigs: TPluginComponentConfig = {
     },
   },
   GmvAutocomplete: {
-    noBind: ['componentRestrictions'],
+    noBind: ['componentRestrictions', 'bounds', 'nearby', 'strictBounds'],
     twoWay: [],
     trackProperties: {},
     events: {

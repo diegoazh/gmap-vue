@@ -115,6 +115,18 @@ export interface PromiseDeferred<T> {
 }
 
 /**
+ * Value of the `nearby` prop of `GmvAutocomplete`: a circle that limits or
+ * biases the suggestions. Google's legacy widget only accepts rectangles, so
+ * the widget uses the smallest rectangle that contains the circle.
+ */
+export interface IAutocompleteNearby {
+  /** Center of the circle, a `google.maps.LatLng` or a `LatLngLiteral` */
+  center: google.maps.LatLng | google.maps.LatLngLiteral;
+  /** Radius of the circle in metres, a finite number greater than 0 */
+  radius: number;
+}
+
+/**
  * Autocomplete input Google Maps properties documentation
  *
  * @see https://developers.google.com/maps/documentation/javascript/reference/places-widget#AutocompleteOptions.bounds
@@ -125,6 +137,11 @@ export interface PromiseDeferred<T> {
  */
 export interface IAutoCompleteInputVueComponentProps {
   bounds?: google.maps.LatLngBounds | google.maps.LatLngBoundsLiteral;
+  /**
+   * Limits or biases the suggestions to the square that contains this circle.
+   * It has priority over `bounds`.
+   */
+  nearby?: IAutocompleteNearby;
   componentRestrictions?: google.maps.places.ComponentRestrictions;
   fields?: string[];
   strictBounds?: boolean;

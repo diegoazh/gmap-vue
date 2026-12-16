@@ -25,6 +25,14 @@
         </li>
         <li>
           <button
+            name="autocomplete-nearby"
+            @click="loadTestComponent('AutocompleteNearbyTest')"
+          >
+            Autocomplete nearby
+          </button>
+        </li>
+        <li>
+          <button
             name="info-window"
             @click="loadTestComponent('InfoWindowTest')"
           >
@@ -102,6 +110,7 @@
 import MapTest from './MapTest.vue';
 import MarkerTest from './MarkerTest.vue';
 import AutocompleteTest from './AutocompleteTest.vue';
+import AutocompleteNearbyTest from './AutocompleteNearbyTest.vue';
 import ClusterTest from './ClusterTest.vue';
 import InfoWindowTest from './InfoWindowTest.vue';
 import InfoWindowTest2 from './InfoWindowTest2.vue';
@@ -120,6 +129,7 @@ export default {
     MapTest,
     MarkerTest,
     AutocompleteTest,
+    AutocompleteNearbyTest,
     ClusterTest,
     InfoWindowTest,
     InfoWindowTest2,
