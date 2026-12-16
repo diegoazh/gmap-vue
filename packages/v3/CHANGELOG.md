@@ -1,3 +1,10 @@
+# [2.3.0](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.2.3...gmv3_v2.3.0) (2026-12-16)
+
+
+### Features
+
+* **v3:** add nearby prop to autocomplete ([#409](https://github.com/diegoazh/gmap-vue/issues/409)) ([7a01a40](https://github.com/diegoazh/gmap-vue/commit/7a01a404377725ad0e386599f975691c5aa25684))
+
 ## [2.2.3](https://github.com/diegoazh/gmap-vue/compare/gmv3_v2.2.2...gmv3_v2.2.3) (2026-12-16)
 
 
