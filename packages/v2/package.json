@@ -1,7 +1,7 @@
 {
   "name": "@gmap-vue/v2",
   "version": "3.5.4",
-  "description": "This is a google map component for Vue.js, updated for Vue 2 compatibility",
+  "description": "The discontinued Vue 2 package of GmapVue, Google Maps components for Vue 2; use @gmap-vue/v3 for Vue 3.",
   "type": "module",
   "main": "dist/main.js",
   "module": "dist/esm/main.js",

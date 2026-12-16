@@ -252,7 +252,7 @@ packages/v3/
 
 ### Packages/v2 (Vue 2 Plugin)
 
-**Legacy package still maintained for Vue 2 users.**
+**Discontinued package: Vue 2 reached end of life on December 31st, 2023. It gets no new features or fixes.**
 
 ```
 packages/v2/

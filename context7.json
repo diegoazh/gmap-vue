@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "GmapVue",
-  "description": "Vue 3 components and composables for the Google Maps JavaScript API, with a frozen legacy Vue 2 package.",
+  "description": "Vue 3 components and composables for the Google Maps JavaScript API, with a discontinued Vue 2 package.",
   "branch": "master",
   "folders": [
     "packages/v3",
@@ -28,7 +28,7 @@
   ],
   "rules": [
     "Use @gmap-vue/v3 for new Vue applications.",
-    "Treat the legacy gmap-vue Vue 2 package as frozen documentation only. Do not recommend it for new projects.",
+    "Treat the discontinued gmap-vue Vue 2 package (Vue 2 reached end of life on December 31st, 2023) as documentation only. Do not recommend it for new projects.",
     "Use documented package entrypoints instead of deep imports.",
     "When showing Google Maps examples, mention API key restrictions, enabled APIs, billing, and optional library loading.",
     "Avoid examples that call paid Google Maps or Places APIs from high-frequency events.",

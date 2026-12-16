@@ -71,7 +71,7 @@ const config: Config = {
 					type: "docSidebar",
 					sidebarId: "vue2Version",
 					position: "left",
-					label: "Vue 2 Legacy",
+					label: "Vue 2 (discontinued)",
 				},
 				{
 					href: GITHUB_URI,
@@ -91,7 +91,7 @@ const config: Config = {
 							to: "/docs/vue-3-version/",
 						},
 						{
-							label: "Vue 2 legacy documentation",
+							label: "Vue 2 documentation (discontinued)",
 							to: "/docs/vue-2-version/",
 						},
 					],

@@ -9,7 +9,7 @@ The docs site is part of the root pnpm workspace and should be developed from th
 ```text
 packages/documentation/
 ├── docs/
-│   ├── vue-2-version/      # Legacy Vue 2 documentation
+│   ├── vue-2-version/      # Vue 2 documentation (discontinued)
 │   └── vue-3-version/      # Primary Vue 3 documentation
 ├── src/                    # Docusaurus React components, CSS, and pages
 ├── static/                 # Static assets served by Docusaurus
@@ -49,7 +49,7 @@ The production build is generated under `packages/documentation/build/`. Do not 
 
 ## Content direction
 
-Vue 3 is the primary documentation path for new users. Vue 2 remains available as legacy documentation.
+Vue 3 is the primary documentation path for new users. Vue 2 documentation remains available for the discontinued package.
 
 When adding or changing docs:
 
@@ -64,7 +64,7 @@ When adding or changing docs:
 ## Navigation
 
 - Use `sidebars.ts` for curated Vue 3 navigation.
-- Keep Vue 2 navigation legacy-friendly and avoid large unrelated cleanups unless that is the PR scope.
+- Keep Vue 2 navigation labelled "discontinued" and avoid large unrelated cleanups unless that is the PR scope.
 - Add new component guides near related guides, then add matching API pages when the public API needs explicit reference material.
 
 ## Deployment

@@ -1,8 +1,9 @@
-label: Legacy guide
+label: Guide
 position: 2
 collapsible: true
 collapsed: true
 link:
+  slug: /category/legacy-guide
   type: generated-index
-  title: Vue 2 legacy guide
-  description: Maintenance guidance for existing Vue 2 applications. Use the Vue 3 docs for new work.
+  title: Vue 2 guide (discontinued)
+  description: Guides for the discontinued Vue 2 package, for existing Vue 2 applications. Use the Vue 3 docs for new work.

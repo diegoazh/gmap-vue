@@ -1,22 +1,19 @@
 # gmap-vue
 
-[![CI](https://github.com/diegoazh/gmap-vue/actions/workflows/ci.yml/badge.svg)](https://github.com/diegoazh/gmap-vue/actions/workflows/ci.yml)
-[![Documentation](https://github.com/diegoazh/gmap-vue/actions/workflows/documentation.yml/badge.svg)](https://github.com/diegoazh/gmap-vue/actions/workflows/documentation.yml)
-[![jsDelivr](https://data.jsdelivr.com/v1/package/npm/gmap-vue/badge)](https://www.jsdelivr.com/package/npm/gmap-vue)
+> **This package is discontinued.** It is for Vue 2, which reached [end of life on December 31st, 2023](https://v2.vuejs.org/eol/). It gets no new features or fixes.
+>
+> **For Vue 3, use [`@gmap-vue/v3`](https://www.npmjs.com/package/@gmap-vue/v3).** See its [documentation](https://diegoazh.github.io/gmap-vue/docs/vue-3-version/) and the [migration guide](https://diegoazh.github.io/gmap-vue/docs/vue-3-version/#migrating-from-the-vue-2-package).
 
-Legacy Vue 2 package for GmapVue.
+[![npm version](https://img.shields.io/npm/v/gmap-vue)](https://www.npmjs.com/package/gmap-vue)
+[![npm monthly downloads](https://img.shields.io/npm/dm/gmap-vue)](https://www.npmjs.com/package/gmap-vue)
+[![license](https://img.shields.io/npm/l/gmap-vue)](https://github.com/diegoazh/gmap-vue/blob/master/LICENSE)
 
-`gmap-vue` wraps the Google Maps JavaScript API in Vue 2 components. This package is frozen and kept only for existing Vue 2 applications; new applications should use [`@gmap-vue/v3`](https://www.npmjs.com/package/@gmap-vue/v3).
-
-## Status
-
-Vue 2 support is frozen because Vue 2 reached EOL. There is no active maintenance for this package. If you are starting a new project, use Vue 3 and `@gmap-vue/v3`; if you already depend on Vue 2, plan a migration when possible.
+Google Maps components for Vue 2. The package needs `vue` `^2.6.14`.
 
 ## Documentation
 
-- [Vue 2 legacy documentation](https://diegoazh.github.io/gmap-vue/docs/vue-2-version/)
-- [Vue 3 documentation](https://diegoazh.github.io/gmap-vue/docs/vue-3-version/)
-- [Repository README](https://github.com/diegoazh/gmap-vue#readme)
+- [Vue 2 documentation](https://diegoazh.github.io/gmap-vue/docs/vue-2-version/)
+- [Repository](https://github.com/diegoazh/gmap-vue)
 
 ## Installation
 
@@ -60,13 +57,28 @@ Vue.use(GmapVue, {
 
 ## Browser builds
 
-The package publishes UMD/IIFE bundles for legacy browser usage. Prefer npm/pnpm/yarn package installation for application builds.
+`dist/gmap-vue.min.js` (UMD) and `dist/gmap-vue.iife.js` (IIFE) define the global `GmapVue`. Load Vue 2 first. For app builds, install the package from npm instead.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/gmap-vue@3.5.4/dist/gmap-vue.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/gmap-vue@3.5.5/dist/gmap-vue.min.js"></script>
+<script>
+  Vue.use(GmapVue, { load: { key: 'YOUR_API_KEY' } });
+</script>
 ```
 
-When using browser builds, use kebab-case component names in in-DOM templates, for example `<gmap-map>` instead of `<GmapMap>`.
+In in-DOM templates, use kebab-case component names, for example `<gmap-map>` instead of `<GmapMap>`.
+
+## Plugin options
+
+| Option              | Default                   | Description                                                                       |
+| ------------------- | ------------------------- | --------------------------------------------------------------------------------- |
+| `installComponents` | `true`                    | Register all components globally.                                                 |
+| `autoBindAllEvents` | `false`                   | Bind all Google Maps events, not only the ones with a listener.                   |
+| `dynamicLoad`       | `false`                   | Do not load the Google Maps script. Your page loads it.                           |
+| `load`              | `{ libraries: 'places' }` | Options for the Google Maps script: `key`, `libraries`, `v` and `customCallback`. |
+
+`load.customCallback` is the name of a function on `window`. The plugin calls it after Google Maps is ready.
 
 ## Public components
 
@@ -86,6 +98,8 @@ When `installComponents` is enabled, the plugin registers:
 - `GmapPlaceInput`
 - `GmapStreetViewPanorama`
 
+The default export is the plugin object `{ install }`. The named exports are `install`, `getGoogleMapsAPI`, `components` and `helpers`.
+
 ## Google Maps API key
 
 You need a browser API key for the Google Maps JavaScript API. For production applications:
@@ -95,10 +109,6 @@ You need a browser API key for the Google Maps JavaScript API. For production ap
 - monitor billing and quota in Google Cloud Console,
 - avoid calling paid APIs from high-frequency map events.
 
-## Migrating to Vue 3
-
-The Vue 3 package changes the package name, component names, TypeScript support, and instance-access patterns. See the [Vue 3 migration guide](https://diegoazh.github.io/gmap-vue/docs/vue-3-version/#migrating-from-version-for-vue-2) before migrating.
-
 ## Breaking changes history
 
 ### v3.0.0
@@ -107,7 +117,7 @@ The Vue 3 package changes the package name, component names, TypeScript support,
 - `vueGoogleMapsInit` was renamed to `GoogleMapsCallback`.
 - `gmapApi` was renamed to `getGoogleMapsAPI`.
 - `MapElementMixin` is exported from the `components` object instead of the `helpers` object.
-- `customCallback` was added to reuse a Google Maps API script that is already loaded.
+- `load.customCallback` was added to reuse a Google Maps script that is already loaded.
 
 ### v2.0.0
 
@@ -115,12 +125,8 @@ The Vue 3 package changes the package name, component names, TypeScript support,
 - `MarkerCluster` was renamed to `Cluster`.
 - `@google/markerclustererplus` was replaced with `@googlemaps/markerclusterer`.
 - The plugin exports `components` and `helpers` objects.
-- The default export is the plugin install object, so consumers should use:
+- The default export is the plugin object, so use:
 
   ```js
   import GmapVue from 'gmap-vue';
   ```
-
-## Contributing
-
-This package is not actively maintained. If you need new work, target `@gmap-vue/v3` instead. For repository contributions, read the repository-level [`README.md`](https://github.com/diegoazh/gmap-vue#readme), [`AGENTS.md`](https://github.com/diegoazh/gmap-vue/blob/master/AGENTS.md), and [Copilot instructions](https://github.com/diegoazh/gmap-vue/blob/master/.github/copilot-instructions.md) before opening a PR.
