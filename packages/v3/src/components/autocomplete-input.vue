@@ -28,8 +28,18 @@ import {
   getGoogleMapsApiPromiseOrReject,
   rejectComponentPromise,
 } from '@/composables/component-failure';
-import type { IAutoCompleteInputVueComponentProps } from '@/interfaces';
+import {
+  getNearbyBounds,
+  invalidNearbyMessage,
+  nearbyKey,
+  readNearby,
+} from '@/composables/autocomplete-nearby';
+import type {
+  IAutoCompleteInputVueComponentProps,
+  IAutocompleteNearby,
+} from '@/interfaces';
 import { $autocompletePromise } from '@/keys';
+import equal from 'fast-deep-equal';
 import { onMounted, onUnmounted, provide, useTemplateRef, watch } from 'vue';
 
 /**
@@ -48,6 +58,12 @@ const props = withDefaults(
     bounds?: google.maps.LatLngBounds | google.maps.LatLngBoundsLiteral;
     componentRestrictions?: google.maps.places.ComponentRestrictions;
     fields?: string[];
+    /**
+     * Limits or biases the suggestions to the square that contains the circle
+     * with this `center` and `radius` (in metres). It has priority over `bounds`.
+     * Use `strictBounds` to show only the places inside the area.
+     */
+    nearby?: IAutocompleteNearby;
     strictBounds?: boolean;
     types?: string[];
     /**
@@ -75,6 +91,7 @@ const props = withDefaults(
   {
     selectFirstOnEnter: true,
     bounds: undefined,
+    nearby: undefined,
     componentRestrictions: undefined,
     fields: undefined,
     strictBounds: undefined,
@@ -121,6 +138,109 @@ provide(props.autocompleteKey ?? $autocompletePromise, promise);
 /*******************************************************************************
  * METHODS
  ******************************************************************************/
+type TAppliedBounds =
+  | { kind: 'nearby'; key: string }
+  | { kind: 'bounds'; value: unknown }
+  | undefined;
+
+/** What the widget has now, to not repeat a call with equal values. */
+let appliedBounds: TAppliedBounds;
+/** The `strictBounds` value that the widget has now. */
+let appliedStrictBounds = false;
+let warnedInvalidNearby = false;
+let isUnmounted = false;
+/** Only the last request may touch the widget when they overlap. */
+let boundsRequestId = 0;
+
+/** A request is stale when the component is gone or a newer one started. */
+function isStale(requestId: number): boolean {
+  return isUnmounted || requestId !== boundsRequestId;
+}
+
+/**
+ * Reads `nearby` and warns once, until it changes, when it is invalid.
+ */
+function readNearbyOrWarn() {
+  const reading = readNearby(props.nearby);
+
+  if (reading.status === 'invalid') {
+    if (!warnedInvalidNearby) {
+      warnedInvalidNearby = true;
+      console.warn(invalidNearbyMessage(reading.reason));
+    }
+  } else {
+    warnedInvalidNearby = false;
+  }
+
+  return reading;
+}
+
+function reportNearbyFailure(error: unknown): void {
+  console.error(
+    '[GmapVue] GmvAutocomplete: the "nearby" area could not be calculated',
+    error,
+  );
+}
+
+/**
+ * Applies to a created widget the limit that comes from `nearby` or `bounds`.
+ * `nearby` has priority. When it is removed or invalid the widget goes back to
+ * the `bounds` prop, or to no limit when there is none. It reads the current
+ * props after every await, so only the latest values can win.
+ */
+async function syncBounds(): Promise<void> {
+  const requestId = ++boundsRequestId;
+  const autocomplete = await promise.catch(() => null);
+
+  if (!autocomplete || isStale(requestId)) {
+    // when the setup failed it was already reported when the promise rejected
+    return;
+  }
+
+  const reading = readNearbyOrWarn();
+
+  if (reading.status === 'valid') {
+    const key = nearbyKey(reading);
+
+    if (appliedBounds?.kind === 'nearby' && appliedBounds.key === key) {
+      return;
+    }
+
+    try {
+      const bounds = await getNearbyBounds(reading);
+
+      if (isStale(requestId)) {
+        return;
+      }
+
+      autocomplete.setBounds(bounds);
+      appliedBounds = { kind: 'nearby', key };
+    } catch (error: unknown) {
+      // a request that is no longer current has nothing to report
+      if (!isStale(requestId)) {
+        reportNearbyFailure(error);
+      }
+    }
+
+    return;
+  }
+
+  if (props.bounds != null) {
+    if (
+      appliedBounds?.kind === 'bounds' &&
+      equal(appliedBounds.value, props.bounds)
+    ) {
+      return;
+    }
+
+    autocomplete.setBounds(props.bounds);
+    appliedBounds = { kind: 'bounds', value: props.bounds };
+  } else if (appliedBounds?.kind === 'nearby') {
+    // setBounds(undefined) removes the bounds of the widget
+    autocomplete.setBounds(undefined);
+    appliedBounds = undefined;
+  }
+}
 
 /*******************************************************************************
  * WATCHERS
@@ -142,6 +262,41 @@ watch(
 
     if (newValue && newValue !== oldValue) {
       autocomplete.setComponentRestrictions(newValue);
+    }
+  },
+);
+
+/**
+ * `bounds` and `nearby` are not bound by `bindPropsWithGoogleMapsSettersAndGettersOnSetup`
+ * because `nearby` must win over `bounds` and a null value must clear the limit.
+ * `nearby` is read inside the getter, so a mutated reactive object is tracked,
+ * and `syncBounds` ignores a new object that has the same values.
+ */
+watch(
+  () => [readNearby(props.nearby), props.bounds] as const,
+  () => {
+    void syncBounds();
+  },
+);
+
+/**
+ * Google has no `setStrictBounds`, so the value is only used at creation
+ * unless it is changed through `setOptions`, which only changes the given keys.
+ */
+watch(
+  () => props.strictBounds,
+  async () => {
+    const autocomplete = await promise.catch(() => null);
+
+    if (!autocomplete || isUnmounted) {
+      return;
+    }
+
+    const strictBounds = !!props.strictBounds;
+
+    if (strictBounds !== appliedStrictBounds) {
+      autocomplete.setOptions({ strictBounds });
+      appliedStrictBounds = strictBounds;
     }
   },
 );
@@ -168,12 +323,6 @@ onMounted(() => {
         downArrowSimulator(scopedInput);
       }
 
-      const autocompleteOptions: IAutoCompleteInputVueComponentProps &
-        Record<string, unknown> = {
-        ...getPropsValuesWithoutOptionsProp(props),
-        ...props.options,
-      };
-
       const { Autocomplete } = await google.maps.importLibrary('places');
 
       if (typeof Autocomplete !== 'function') {
@@ -182,7 +331,42 @@ onMounted(() => {
         );
       }
 
+      const propsValues: Record<string, unknown> = {
+        ...getPropsValuesWithoutOptionsProp(props),
+      };
+      // `nearby` is not an option of Google, it becomes the `bounds` option
+      delete propsValues.nearby;
+
+      const reading = readNearbyOrWarn();
+      let nearbyBounds: google.maps.LatLngBounds | undefined;
+
+      if (reading.status === 'valid') {
+        try {
+          nearbyBounds = await getNearbyBounds(reading);
+          propsValues.bounds = nearbyBounds;
+        } catch (error: unknown) {
+          reportNearbyFailure(error);
+        }
+      }
+
+      // `options` keeps its precedence at creation, so `options.bounds` wins
+      // over `nearby` and `bounds` until one of them changes.
+      const autocompleteOptions: IAutoCompleteInputVueComponentProps &
+        Record<string, unknown> = {
+        ...propsValues,
+        ...props.options,
+      };
+
       const autocomplete = new Autocomplete(scopedInput, autocompleteOptions);
+
+      if (reading.status === 'valid' && nearbyBounds) {
+        appliedBounds = { kind: 'nearby', key: nearbyKey(reading) };
+      } else if (props.bounds != null) {
+        autocomplete.setBounds(props.bounds);
+        appliedBounds = { kind: 'bounds', value: props.bounds };
+      }
+
+      appliedStrictBounds = !!autocompleteOptions.strictBounds;
 
       const autocompletePropsConfig =
         getComponentPropsConfig('GmvAutocomplete');
@@ -235,6 +419,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   useDestroyPromisesOnUnmounted(props.autocompleteKey ?? $autocompletePromise);
 });
 
