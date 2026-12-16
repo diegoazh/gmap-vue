@@ -15,7 +15,6 @@ import {
   getPropsValuesWithoutOptionsProp,
   twoWayBindingWrapper,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   useGoogleMapsApiPromiseLazy,
   usePluginOptions,
   useResizeBus,
@@ -27,14 +26,7 @@ import {
 import type { IStreetViewPanoramaVueComponentProps } from '@/interfaces';
 import { $streetViewPanoramaPromise } from '@/keys';
 import equal from 'fast-deep-equal';
-import {
-  computed,
-  onMounted,
-  onUnmounted,
-  provide,
-  useTemplateRef,
-  watch,
-} from 'vue';
+import { computed, onMounted, provide, useTemplateRef, watch } from 'vue';
 
 /**
  * Street View Panorama component
@@ -354,11 +346,6 @@ onMounted(() => {
     });
 });
 
-onUnmounted(() => {
-  useDestroyPromisesOnUnmounted(
-    props.streetViewKey ?? $streetViewPanoramaPromise,
-  );
-});
 /*******************************************************************************
  * RENDERS
  ******************************************************************************/

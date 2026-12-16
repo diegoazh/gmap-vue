@@ -7,7 +7,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
 import { rejectComponentPromise } from '@/composables/component-failure';
@@ -172,7 +171,6 @@ mapPromise
  ******************************************************************************/
 onUnmounted(async () => {
   (await promise.catch(() => undefined))?.setMap(null);
-  useDestroyPromisesOnUnmounted(props.rectangleKey ?? $rectangleShapePromise);
 });
 
 /*******************************************************************************

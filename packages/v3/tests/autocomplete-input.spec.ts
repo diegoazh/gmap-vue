@@ -6,8 +6,7 @@ import type { ComponentInstance } from 'vue';
 import { h, nextTick, reactive, ref } from 'vue';
 import { Autocomplete } from '../src/components';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $autocompletePromise } from '../src/keys';
+import { useAutocompletePromise } from '../src/composables';
 import {
   autocompleteValues,
   circleBoundsOf,
@@ -26,7 +25,6 @@ describe('AutocompleteInput component', () => {
     vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
       load: { key: 'abc', mapId: 'test' },
     });
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -97,37 +95,37 @@ describe('AutocompleteInput component', () => {
     expect(emitted?.[0]).toEqual([valueMocks.place]);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const wrapper = mount(Autocomplete);
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).autocompletePromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $autocompletePromise,
-    );
+    expect(useAutocompletePromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = { autocompleteKey: 'myAutocomplete', slotRef: undefined };
     const wrapper = mount(Autocomplete, { props });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).autocompletePromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      props.autocompleteKey,
-    );
+    expect(useAutocompletePromise(props.autocompleteKey)).not.toBe(promise);
   });
 });
 

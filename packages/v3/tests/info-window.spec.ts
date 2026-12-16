@@ -4,7 +4,7 @@ import type { ComponentInstance } from 'vue';
 import { InfoWindow } from '../src/components';
 import { rejectComponentPromise } from '../src/composables/component-failure';
 import * as composables from '../src/composables';
-import { $infoWindowPromise } from '../src/keys';
+import { useInfoWindowPromise } from '../src/composables';
 import {
   googleMock,
   infoWindowValues,
@@ -32,7 +32,6 @@ describe('InfoWindow component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -76,37 +75,37 @@ describe('InfoWindow component', () => {
     wrapper.unmount();
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // give
     const wrapper = mount(InfoWindow);
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).infoWindowPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(composables.useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(composables.useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $infoWindowPromise,
-    );
+    expect(useInfoWindowPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // give
     const props = { infoWindowKey: 'myInfoWindowKey' };
     const wrapper = mount(InfoWindow, { props });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).infoWindowPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(composables.useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(composables.useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      props.infoWindowKey,
-    );
+    expect(useInfoWindowPromise(props.infoWindowKey)).not.toBe(promise);
   });
 
   it('should move an already open info window when the position prop changes', async () => {

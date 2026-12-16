@@ -5,8 +5,7 @@ import { h } from 'vue';
 import { Marker } from '../src/components';
 import { rejectComponentPromise } from '../src/composables/component-failure';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $markerPromise } from '../src/keys';
+import { useMarkerPromise } from '../src/composables';
 import {
   googleMock,
   markerValues,
@@ -37,7 +36,6 @@ describe('MarkerIcon component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -148,7 +146,7 @@ describe('MarkerIcon component', () => {
     ]);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const props = {
       content: h('div', 'Test'),
@@ -165,15 +163,17 @@ describe('MarkerIcon component', () => {
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).markerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith($markerPromise);
+    expect(useMarkerPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = {
       content: h('div', 'Test'),
@@ -191,12 +191,14 @@ describe('MarkerIcon component', () => {
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).markerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(props.markerKey);
+    expect(useMarkerPromise(props.markerKey)).not.toBe(promise);
   });
 
   it('should update marker.position directly when the position prop changes', async () => {
@@ -229,7 +231,6 @@ describe('MarkerIcon component setup failure', () => {
     vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
       load: { key: 'abc', mapId: 'test' },
     });
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
     vi.spyOn(composables, 'findParentInstanceByName').mockImplementation(
       () =>
         ({
@@ -238,17 +239,13 @@ describe('MarkerIcon component setup failure', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    // a previous test may have left the default promise registered
-    useDestroyPromisesOnUnmounted($markerPromise);
-    vi.mocked(useDestroyPromisesOnUnmounted).mockClear();
     const wrapper = mount({ ...Marker, template: '<div></div>' });
-    await outcomeOf(
-      (
-        wrapper.getCurrentComponent().exposed as {
-          markerPromise: Promise<unknown>;
-        }
-      ).markerPromise,
-    );
+    const promise = (
+      wrapper.getCurrentComponent().exposed as {
+        markerPromise: Promise<unknown>;
+      }
+    ).markerPromise;
+    await outcomeOf(promise);
     await settle();
 
     // when
@@ -256,7 +253,7 @@ describe('MarkerIcon component setup failure', () => {
     await settle();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith($markerPromise);
+    expect(useMarkerPromise()).not.toBe(promise);
     stopCapture();
   });
 

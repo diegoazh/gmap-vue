@@ -17,7 +17,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
 import { rejectComponentPromise } from '@/composables/component-failure';
@@ -519,7 +518,6 @@ watch(
 onUnmounted(async () => {
   const drawingManager = await promise.catch(() => undefined);
   drawingManager?.setMap(null);
-  useDestroyPromisesOnUnmounted(props.drawingKey ?? $drawingManagerPromise);
 });
 
 /*******************************************************************************

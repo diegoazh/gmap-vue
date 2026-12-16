@@ -11,8 +11,7 @@ import {
 import type { ComponentInstance } from 'vue';
 import { KmlLayer } from '../src/components';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $kmlLayerPromise } from '../src/keys';
+import { useKmlPromise } from '../src/composables';
 import {
   googleMock,
   kmlLayerValues,
@@ -55,7 +54,6 @@ describe('KmlLayer component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -100,35 +98,37 @@ describe('KmlLayer component', () => {
     wrapper.unmount();
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const wrapper = mount({ ...KmlLayer, template });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).kmlLayerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $kmlLayerPromise,
-    );
+    expect(useKmlPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = { kmlKey: 'myKmlKey' };
     const wrapper = mount({ ...KmlLayer, template }, { props });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).kmlLayerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(props.kmlKey);
+    expect(useKmlPromise(props.kmlKey)).not.toBe(promise);
   });
   describe('when the KmlLayer is unavailable or fails', () => {
     const unhandled: unknown[] = [];
@@ -329,16 +329,22 @@ describe('KmlLayer component', () => {
       await flushPromises();
       await rejection;
 
+      const promise = (
+        wrapper.getCurrentComponent().exposed as Record<
+          string,
+          Promise<unknown>
+        >
+      ).kmlLayerPromise;
+
       // when
       wrapper.unmount();
       await flushPromises();
       await new Promise((resolve) => setTimeout(resolve, 20));
 
       // then
-      expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-      expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-        'kml-failure-5',
-      );
+      expect(
+        composables.useComponentPromiseFactory('kml-failure-5').promise,
+      ).not.toBe(promise);
       expect(unhandled).toHaveLength(0);
     });
   });
@@ -359,6 +365,5 @@ describe('KmlLayer component', () => {
     // then
     const { setMap } = kmlLayer as unknown as { setMap: Mock };
     expect(setMap).toHaveBeenCalledWith(null);
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
   });
 });

@@ -7,7 +7,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
 import { rejectComponentPromise } from '@/composables/component-failure';
@@ -204,7 +203,6 @@ watch(
 onUnmounted(async () => {
   const heatMapLayer = await promise.catch(() => undefined);
   heatMapLayer?.setMap(null);
-  useDestroyPromisesOnUnmounted(props.heatmapKey ?? $heatmapLayerPromise);
 });
 /*******************************************************************************
  * RENDERS

@@ -11,8 +11,7 @@ import {
 import type { ComponentInstance } from 'vue';
 import { HeatmapLayer } from '../src/components';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $heatmapLayerPromise } from '../src/keys';
+import { useHeatmapLayerPromise } from '../src/composables';
 import {
   googleMock,
   heatmapValues,
@@ -55,7 +54,6 @@ describe('HeatmapLayer component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -98,37 +96,37 @@ describe('HeatmapLayer component', () => {
     wrapper.unmount();
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const wrapper = mount({ ...HeatmapLayer, template });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).heatmapLayerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $heatmapLayerPromise,
-    );
+    expect(useHeatmapLayerPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = { heatmapKey: 'myHeatmapKey' };
     const wrapper = mount({ ...HeatmapLayer, template }, { props });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).heatmapLayerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      props.heatmapKey,
-    );
+    expect(useHeatmapLayerPromise(props.heatmapKey)).not.toBe(promise);
   });
 
   describe('when the HeatmapLayer is unavailable or fails', () => {
@@ -374,16 +372,22 @@ describe('HeatmapLayer component', () => {
       await flushPromises();
       await rejection;
 
+      const promise = (
+        wrapper.getCurrentComponent().exposed as Record<
+          string,
+          Promise<unknown>
+        >
+      ).heatmapLayerPromise;
+
       // when
       wrapper.unmount();
       await flushPromises();
       await new Promise((resolve) => setTimeout(resolve, 20));
 
       // then
-      expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-      expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-        'heatmap-failure-5',
-      );
+      expect(
+        composables.useComponentPromiseFactory('heatmap-failure-5').promise,
+      ).not.toBe(promise);
       expect(unhandled).toHaveLength(0);
     });
   });
@@ -404,6 +408,5 @@ describe('HeatmapLayer component', () => {
     // then
     const { setMap } = heatmapLayer as { setMap: Mock };
     expect(setMap).toHaveBeenCalledWith(null);
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
   });
 });

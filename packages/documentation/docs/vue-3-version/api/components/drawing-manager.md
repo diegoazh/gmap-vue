@@ -146,7 +146,7 @@ import { useDrawingPromise } from '@gmap-vue/v3/composables';
 const drawingManagerPromise = useDrawingPromise('legacy-drawing-manager');
 ```
 
-For one drawing manager, the key is optional and defaults to the shared `$drawingManagerPromise` key. Use a unique `drawingKey` for every simultaneously mounted drawing manager.
+For one drawing manager, the key is optional and defaults to the shared `$drawingManagerPromise` key. Without a key, `useDrawingPromise()` returns the first drawing manager that is mounted at that moment, and every drawing manager acts on its own Google Maps object. Use a unique `drawingKey` for every simultaneously mounted drawing manager that you want to reach with the composable.
 
 ## Related APIs
 

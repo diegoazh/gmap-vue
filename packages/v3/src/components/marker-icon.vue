@@ -8,7 +8,6 @@ import {
   getPropsValuesWithoutOptionsProp,
   useClusterPromise,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
 import {
@@ -241,7 +240,6 @@ onUnmounted(async () => {
 
   if (marker === null) {
     // the setup failed and was already reported when the promise rejected
-    useDestroyPromisesOnUnmounted(props.markerKey ?? $markerPromise);
     return;
   }
 
@@ -258,8 +256,6 @@ onUnmounted(async () => {
   }
 
   marker.map = null;
-
-  useDestroyPromisesOnUnmounted(props.markerKey ?? $markerPromise);
 });
 
 /*******************************************************************************
