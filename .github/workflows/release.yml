@@ -37,12 +37,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Install Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.x
       - name: Enable pnpm with Corepack
@@ -57,19 +57,22 @@ jobs:
         run: pnpm run --filter @gmap-vue/v3 type-check
       - name: Run unit and package smoke tests
         run: pnpm run --filter @gmap-vue/v3 test:ci
-      - name: Configure git credentials
+      - name: Configure git identity
         if: ${{ !inputs.dry_run && !inputs.publish_prepared_version }}
-        uses: OleksiyRudenko/gha-git-credentials@v2.1.2
-        with:
-          global: true
-          name: "${{ secrets.GH_USER }}"
-          email: "${{ secrets.GH_EMAIL }}"
-          actor: "${{ secrets.GH_FULL_NAME }}"
-          token: "${{ secrets.GH_TOKEN_REPO }}"
+        env:
+          GIT_USER_NAME: ${{ secrets.GH_USER }}
+          GIT_USER_EMAIL: ${{ secrets.GH_EMAIL }}
+        run: |
+          git config --global user.name "$GIT_USER_NAME"
+          git config --global user.email "$GIT_USER_EMAIL"
       - name: Update origin push URI
         if: ${{ !inputs.dry_run && !inputs.publish_prepared_version }}
+        env:
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
+          GH_USER: ${{ secrets.GH_USER }}
+          GH_REPOSITORY: ${{ secrets.GH_REPOSITORY }}
         run: |
-          git remote set-url origin "https://${{ secrets.GH_TOKEN_REPO }}@github.com/${{ secrets.GH_USER }}/${{ secrets.GH_REPOSITORY }}.git" > /dev/null 2>&1
+          git remote set-url origin "https://${GH_TOKEN_REPO}@github.com/${GH_USER}/${GH_REPOSITORY}.git" > /dev/null 2>&1
           git checkout master
       - name: Prepare release dry run
         if: ${{ inputs.dry_run && !inputs.publish_prepared_version }}
