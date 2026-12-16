@@ -6,6 +6,7 @@ import type { ComponentOptions, ComponentPublicInstance } from 'vue';
 import {
   bindEvents,
   bindProps,
+  findParentInstanceByName,
   getPropsValuesWithoutOptionsProp,
 } from './helpers';
 
@@ -110,7 +111,11 @@ export function pluginComponentBuilder(
         [key: string]: any;
       };
 
-      const promise = useMapPromise($mapPromise)
+      // the map of its parent, found as the other components do it; without a
+      // parent map it is the map promise of the default key
+      const parentMapPromise = findParentInstanceByName('map-layer')?.exposed
+        ?.mapPromise as Promise<google.maps.Map | undefined> | undefined;
+      const promise = (parentMapPromise ?? useMapPromise($mapPromise))
         .then((map) => {
           if (!map) {
             throw new Error('the map instance is not defined');

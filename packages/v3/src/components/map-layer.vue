@@ -21,7 +21,6 @@ import {
   onUnmountedResizeBusHook,
   twoWayBindingWrapper,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   useGoogleMapsApiPromiseLazy,
   usePluginOptions,
   useResizeBus,
@@ -31,8 +30,12 @@ import {
   rejectComponentPromise,
 } from '@/composables/component-failure';
 import type { IMapLayerVueComponentProps } from '@/interfaces';
+import {
+  keepMapRecord,
+  leaveFreeMap,
+  takeFreeMap,
+} from '@/composables/map-recycle';
 import { $mapPromise, $recyclePrefix } from '@/keys';
-import type { IGoogleRecycleObject } from '@/types';
 import type { Emitter, EventType } from 'mitt';
 import {
   computed,
@@ -389,6 +392,8 @@ watch(
 /*******************************************************************************
  * HOOKS
  ******************************************************************************/
+let ownMap: google.maps.Map | undefined;
+
 onMounted(() => {
   getGoogleMapsApiPromiseOrReject(
     mapPromiseDeferred,
@@ -409,17 +414,20 @@ onMounted(() => {
       const recycleKey = getRecycleKey();
       let mapInstance: google.maps.Map | undefined;
 
-      if (window[recycleKey]) {
-        gmvMap.value.appendChild(
-          (window[recycleKey] as IGoogleRecycleObject).div,
-        );
-        mapInstance = (window[recycleKey] as IGoogleRecycleObject).map;
+      const recycled = takeFreeMap(recycleKey);
+
+      if (recycled) {
+        // a map with this key was unmounted and left its div free
+        gmvMap.value.appendChild(recycled.div);
+        mapInstance = recycled.map;
         mapInstance.setOptions(mapLayerOptions);
       } else {
         const { Map } = await google.maps.importLibrary('maps');
         mapInstance = new Map(gmvMap.value, mapLayerOptions);
-        window[recycleKey] = { map: mapInstance };
+        keepMapRecord(recycleKey, mapInstance);
       }
+
+      ownMap = mapInstance;
 
       onMountedResizeBusHook(props, resizePreserveCenter);
 
@@ -504,20 +512,17 @@ onMounted(() => {
 });
 
 onBeforeUnmount(async () => {
-  const mapInstance = await promise.catch(() => undefined);
+  // a map that is ready leaves its div free at once, so a map that is added
+  // in the same tick can use it
+  const mapInstance = ownMap ?? (await promise.catch(() => undefined));
 
   if (mapInstance) {
-    const recycleKey = getRecycleKey();
-
-    if (window[recycleKey]) {
-      (window[recycleKey] as IGoogleRecycleObject).div = mapInstance.getDiv();
-    }
+    leaveFreeMap(getRecycleKey(), mapInstance, mapInstance.getDiv());
   }
 });
 
 onUnmounted(() => {
   onUnmountedResizeBusHook();
-  useDestroyPromisesOnUnmounted(defineMapKey() || $mapPromise);
 });
 
 /*******************************************************************************

@@ -27,6 +27,12 @@ const promise = useMapPromise("yourMapKey");
 // ...
 ```
 
+## Components of the same type without a key
+
+Every component acts on its own Google Maps object, with or without a key: two `GmvCircle` that have no `circle-key` each change and remove their own circle, and the children of each `GmvMap` use the map of their parent.
+
+The key only decides what a composable returns. Called without a key, a composable returns the promise of the first component of that type that is mounted at that moment: when it is unmounted, the next one that is still mounted takes its place. The other components without a key are not reachable from outside. Give each component that you want to reach a unique key, and pass the same key to the composable.
+
 ## When a component fails to set up
 
 Every `use*Promise` composable returns the promise of a component. If that component fails to set up, the promise rejects instead of staying pending forever. Setup fails, for example, when the Google Maps API cannot be loaded, when `google.maps.importLibrary` fails or does not provide the class, or when the parent map failed.
@@ -251,7 +257,7 @@ If the Map object was not loaded yet the composable function returns `undefined`
 
 This composable returns a promise that resolves to the underlying `google.maps.places.Autocomplete` instance for a `GmvAutocomplete` component.
 
-For one autocomplete instance, you can call it without arguments. When coordinating multiple instances, use the same key that you pass to the component's `autocomplete-key` prop.
+For one autocomplete instance, you can call it without arguments. When coordinating multiple instances, use the same key that you pass to the component's `autocomplete-key` prop. Without a key the composable returns the first autocomplete that is mounted at that moment, and every autocomplete still acts on its own Google Maps object.
 
 ```vue title="AutocompletePromiseExample.vue" showLineNumbers
 <script setup lang="ts">
@@ -284,7 +290,7 @@ export function useAutocompletePromise(
 
 This composable returns a promise that resolves to the underlying `google.maps.StreetViewPanorama` instance for a `GmvStreetViewPanorama` component.
 
-For one panorama, you can call it without arguments. For multiple simultaneously mounted panoramas, always use a unique key for each instance and pass the same key to the component's `street-view-key` prop.
+For one panorama, you can call it without arguments. For multiple simultaneously mounted panoramas, always use a unique key for each instance and pass the same key to the component's `street-view-key` prop. Without a key the composable returns the first one that is mounted at that moment (the next one takes its place when it is unmounted), and every component still acts on its own Google Maps object.
 
 ```vue title="StreetViewPanoramaPromiseExample.vue" showLineNumbers
 <script setup lang="ts">
@@ -426,7 +432,7 @@ If the cluster object was not loaded yet the composable function returns `undefi
 
 This composable returns a promise that resolves to the underlying Google `DrawingManager` instance for a `GmvDrawingManager` component, typed as `ILegacyDrawingManager` from `@gmap-vue/v3/types` (see the [Drawing Manager API](./components/drawing-manager.md)).
 
-For one drawing manager, you can call it without arguments. For multiple simultaneously mounted drawing managers, use a unique key for each instance and pass the same key to the component's `drawing-key` prop.
+For one drawing manager, you can call it without arguments. For multiple simultaneously mounted drawing managers, use a unique key for each instance and pass the same key to the component's `drawing-key` prop. Without a key the composable returns the first one that is mounted at that moment (the next one takes its place when it is unmounted), and every component still acts on its own Google Maps object.
 
 ```ts title="How to use it" showLineNumbers
 import type { ILegacyDrawingManager } from '@gmap-vue/v3/types';
@@ -450,7 +456,7 @@ If the drawing manager was not loaded yet the composable function returns `undef
 
 This composable returns a promise that resolves to the underlying Google `HeatmapLayer` instance for a `GmvHeatmapLayer` component, typed as `ILegacyHeatmapLayer` from `@gmap-vue/v3/types` (see the [Heatmap Layer API](./components/heatmap-layer.md)).
 
-For one heatmap layer, you can call it without arguments. For multiple simultaneously mounted heatmap layers, use a unique key for each instance and pass the same key to the component's `heatmap-key` prop.
+For one heatmap layer, you can call it without arguments. For multiple simultaneously mounted heatmap layers, use a unique key for each instance and pass the same key to the component's `heatmap-key` prop. Without a key the composable returns the first one that is mounted at that moment (the next one takes its place when it is unmounted), and every component still acts on its own Google Maps object.
 
 ```ts title="How to use it" showLineNumbers
 import type { ILegacyHeatmapLayer } from '@gmap-vue/v3/types';
@@ -536,7 +542,7 @@ See the [KML Layer API](./components/kml-layer.md).
 
 :::
 
-For one KML layer, you can call it without arguments. For multiple simultaneously mounted KML layers, use a unique key for each instance and pass the same key to the component's `kml-key` prop.
+For one KML layer, you can call it without arguments. For multiple simultaneously mounted KML layers, use a unique key for each instance and pass the same key to the component's `kml-key` prop. Without a key the composable returns the first one that is mounted at that moment (the next one takes its place when it is unmounted), and every component still acts on its own Google Maps object.
 
 ```ts title="How to use it" showLineNumbers
 export function useKmlPromise(

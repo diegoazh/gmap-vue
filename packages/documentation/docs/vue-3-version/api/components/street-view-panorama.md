@@ -140,7 +140,7 @@ import { useStreetViewPanoramaPromise } from "@gmap-vue/v3/composables";
 const streetViewPanoramaPromise = useStreetViewPanoramaPromise("main-street-view");
 ```
 
-For a single panorama, the key is optional and defaults to the shared `$streetViewPanoramaPromise` key. Use a unique `streetViewKey` for every simultaneously mounted panorama so instances do not share the same global promise key.
+For a single panorama, the key is optional and defaults to the shared `$streetViewPanoramaPromise` key. Without a key, `useStreetViewPanoramaPromise()` returns the first panorama that is mounted at that moment, and every panorama acts on its own Google Maps object. Use a unique `streetViewKey` for every simultaneously mounted panorama that you want to reach with the composable.
 
 ## Layout requirements
 

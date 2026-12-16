@@ -167,7 +167,6 @@ export function describeSetupFailure(testCase: SetupFailureCase): void {
       vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
         load: { key: 'abc', mapId: 'test' },
       });
-      vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
     });
 
     afterEach(async () => {
@@ -217,19 +216,21 @@ export function describeSetupFailure(testCase: SetupFailureCase): void {
       await outcomeOf(promiseOf(wrapper));
       await settle();
       unhandled.length = 0;
+      const promise = promiseOf(wrapper);
       const key = (wrapper.props() as Record<string, unknown>)[
         testCase.keyProp
-      ];
+      ] as string;
 
       // when
       wrapper.unmount();
       await settle();
 
       // then
-      expect(composables.useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-        key,
-      );
       expect(unhandled).toHaveLength(0);
+      // the key was released: it has a new promise now
+      expect(composables.useComponentPromiseFactory(key).promise).not.toBe(
+        promise,
+      );
     });
 
     if (testCase.watchedProps) {

@@ -12,8 +12,7 @@ import type { ComponentInstance } from 'vue';
 // @ts-expect-error Vue SFC imports are handled by Vite/Vitest.
 import DrawingManager from '../src/components/drawing-manager.vue';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $drawingManagerPromise } from '../src/keys';
+import { useDrawingPromise } from '../src/composables';
 import {
   drawingValues,
   googleMock,
@@ -41,7 +40,6 @@ describe('DrawingManager component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -126,37 +124,37 @@ describe('DrawingManager component', () => {
     wrapper.unmount();
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const wrapper = mount(DrawingManager);
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).drawingManagerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $drawingManagerPromise,
-    );
+    expect(useDrawingPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = { drawingKey: 'myDrawingKey' };
     const wrapper = mount(DrawingManager, { props });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).drawingManagerPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      props.drawingKey,
-    );
+    expect(useDrawingPromise(props.drawingKey)).not.toBe(promise);
   });
 
   it('should reject the drawing manager promise with an actionable error when the drawing library is unavailable', async () => {
@@ -212,7 +210,6 @@ describe('DrawingManager component after the setup failed', () => {
     vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
       load: { key: 'abc', mapId: 'test' },
     });
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -306,14 +303,16 @@ describe('DrawingManager component after the setup failed', () => {
     await outcomeOf(promiseOf(wrapper));
     unhandled.length = 0;
 
+    const promise = promiseOf(wrapper);
+
     // when
     wrapper.unmount();
     await settle();
 
     // then
-    expect(composables.useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      'drawing-cleanup',
-    );
+    expect(
+      composables.useComponentPromiseFactory('drawing-cleanup').promise,
+    ).not.toBe(promise);
     expect(unhandled).toHaveLength(0);
   });
 });

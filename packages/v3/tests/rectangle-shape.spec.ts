@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentInstance } from 'vue';
 import { Rectangle } from '../src/components';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $rectangleShapePromise } from '../src/keys';
+import { useRectanglePromise } from '../src/composables';
 import {
   googleMock,
   type MockComponentConstructorWithHTML,
@@ -30,7 +29,6 @@ describe('RectangleShape component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -56,7 +54,7 @@ describe('RectangleShape component', () => {
     wrapper.unmount();
   });
 
-  it('should detach the rectangle and call useDestroyPromisesOnUnmounted with the default key', async () => {
+  it('should detach the rectangle and release the default key', async () => {
     // given
     const wrapper = mount({ ...Rectangle, template });
     await flushPromises();
@@ -66,15 +64,17 @@ describe('RectangleShape component', () => {
       }
     ).rectangleShapePromise;
 
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).rectangleShapePromise;
+
     // when
     wrapper.unmount();
     await flushPromises();
 
     // then
     expect(rectangle.setMap).toHaveBeenCalledWith(null);
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $rectangleShapePromise,
-    );
+    expect(useRectanglePromise()).not.toBe(promise);
   });
 });
 

@@ -14,7 +14,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
 import { rejectComponentPromise } from '@/composables/component-failure';
@@ -196,7 +195,6 @@ onBeforeUnmount(async () => {
 
 onUnmounted(async () => {
   (await promise.catch(() => undefined))?.setMap(null);
-  useDestroyPromisesOnUnmounted(props.clusterKey ?? $clusterPromise);
 });
 
 onUpdated(async () => {

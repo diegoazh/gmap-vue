@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentInstance } from 'vue';
 import { Polygon } from '../src/components';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $polygonShapePromise } from '../src/keys';
+import { usePolygonPromise } from '../src/composables';
 import {
   googleMock,
   type MockComponentConstructorWithHTML,
@@ -31,7 +30,6 @@ describe('PolygonShape component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -79,37 +77,37 @@ describe('PolygonShape component', () => {
     wrapper.unmount();
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const wrapper = mount({ ...Polygon, template });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).polygonShapePromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $polygonShapePromise,
-    );
+    expect(usePolygonPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = { polygonKey: 'myPolygonKey' };
     const wrapper = mount({ ...Polygon, template }, { props });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).polygonShapePromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      props.polygonKey,
-    );
+    expect(usePolygonPromise(props.polygonKey)).not.toBe(promise);
   });
 });
 

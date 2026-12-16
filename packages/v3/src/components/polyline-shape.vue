@@ -7,7 +7,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   usePluginOptions,
   useShapesHelpers,
 } from '@/composables';
@@ -238,7 +237,6 @@ watch(
  ******************************************************************************/
 onUnmounted(async () => {
   (await promise.catch(() => undefined))?.setMap(null);
-  useDestroyPromisesOnUnmounted(props.polylineKey ?? $polylineShapePromise);
 });
 
 /*******************************************************************************

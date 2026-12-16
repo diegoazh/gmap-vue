@@ -155,7 +155,7 @@ import { useHeatmapLayerPromise } from '@gmap-vue/v3/composables';
 const heatmapLayerPromise = useHeatmapLayerPromise('traffic-density');
 ```
 
-For one heatmap layer, the key is optional and defaults to the shared `$heatmapLayerPromise` key. Use a unique `heatmapKey` for every simultaneously mounted heatmap layer when you need direct instance access.
+For one heatmap layer, the key is optional and defaults to the shared `$heatmapLayerPromise` key. Without a key, `useHeatmapLayerPromise()` returns the first heatmap layer that is mounted at that moment, and every heatmap layer acts on its own Google Maps object. Use a unique `heatmapKey` for every simultaneously mounted heatmap layer when you need direct instance access.
 
 ## Related APIs
 

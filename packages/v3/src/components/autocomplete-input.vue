@@ -20,7 +20,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   useGoogleMapsApiPromiseLazy,
   usePluginOptions,
 } from '@/composables';
@@ -420,7 +419,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   isUnmounted = true;
-  useDestroyPromisesOnUnmounted(props.autocompleteKey ?? $autocompletePromise);
 });
 
 /*******************************************************************************

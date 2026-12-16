@@ -17,7 +17,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   useMarkerPromise,
   usePluginOptions,
 } from '@/composables';
@@ -307,7 +306,6 @@ onMounted(() => {
 
 onUnmounted(async () => {
   (await promise.catch(() => undefined))?.close();
-  useDestroyPromisesOnUnmounted(props.infoWindowKey ?? $infoWindowPromise);
 });
 
 /*******************************************************************************

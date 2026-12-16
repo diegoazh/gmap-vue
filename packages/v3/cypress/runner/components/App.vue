@@ -90,6 +90,22 @@
         </li>
         <li>
           <button
+            name="own-instance"
+            @click="loadTestComponent('OwnInstanceTest')"
+          >
+            Components without key
+          </button>
+        </li>
+        <li>
+          <button
+            name="own-instance-maps"
+            @click="loadTestComponent('OwnInstanceMapsTest')"
+          >
+            Maps without key
+          </button>
+        </li>
+        <li>
+          <button
             name="street-view-panorama"
             @click="loadTestComponent('StreetViewPanoramaTest')"
           >
@@ -122,6 +138,8 @@ import RectangleTest from './RectangleTest.vue';
 import HeatmapLayerTest from './HeatmapLayerTest.vue';
 import DrawingManagerTest from './DrawingManagerTest.vue';
 import StreetViewPanoramaTest from './StreetViewPanoramaTest.vue';
+import OwnInstanceTest from './OwnInstanceTest.vue';
+import OwnInstanceMapsTest from './OwnInstanceMapsTest.vue';
 
 export default {
   name: 'App',
@@ -141,6 +159,8 @@ export default {
     HeatmapLayerTest,
     DrawingManagerTest,
     StreetViewPanoramaTest,
+    OwnInstanceTest,
+    OwnInstanceMapsTest,
   },
   data() {
     return {

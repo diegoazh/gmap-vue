@@ -7,7 +7,6 @@ import {
   getComponentPropsConfig,
   getPropsValuesWithoutOptionsProp,
   useComponentPromiseFactory,
-  useDestroyPromisesOnUnmounted,
   usePluginOptions,
 } from '@/composables';
 import { rejectComponentPromise } from '@/composables/component-failure';
@@ -175,7 +174,6 @@ mapPromise
 onUnmounted(async () => {
   const kmlLayer = await promise.catch(() => undefined);
   kmlLayer?.setMap(null);
-  useDestroyPromisesOnUnmounted(props.kmlKey ?? $kmlLayerPromise);
 });
 /*******************************************************************************
  * RENDERS

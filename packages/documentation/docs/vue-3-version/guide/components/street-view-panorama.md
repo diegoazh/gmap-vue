@@ -141,14 +141,14 @@ async function readStatus() {
 
 For normal UI state, prefer props and events. Direct instance access is best for Google methods not represented as Vue props or exposed methods.
 
-Use a unique `streetViewKey` for each simultaneously mounted panorama, even if you do not call the composable. The component promise is keyed globally and multiple default-key panoramas can overwrite each other.
+Each panorama acts on its own Google Maps object, with or without a key. `useStreetViewPanoramaPromise()` without a key returns the first panorama that is mounted at that moment, so use a unique `streetViewKey` for each simultaneously mounted panorama that you want to reach with the composable.
 
 ## Gotchas
 
 - `GmvStreetViewPanorama` creates its own panorama DOM element. It does not need `GmvMap`.
 - The component root needs explicit dimensions. Without a height on `GmvStreetViewPanorama` itself, the absolutely positioned panorama element may not be visible.
 - `position_changed`, `pov_changed`, `pano_changed`, and `visible_changed` are not `v-model` updates.
-- Use a unique `streetViewKey` for every simultaneously mounted panorama. Without unique keys, instances share the default promise key.
+- Use a unique `streetViewKey` for every simultaneously mounted panorama that you want to reach with `useStreetViewPanoramaPromise(key)`. Without a key the composable returns the first panorama that is mounted at that moment, and each panorama still acts on its own Google Maps object.
 - Call `resize()` or `resizePreserveCenter()` after showing the panorama from hidden or resized UI containers.
 
 ## Related pages

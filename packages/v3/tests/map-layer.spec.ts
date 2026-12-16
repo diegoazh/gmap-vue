@@ -13,7 +13,7 @@ import type { ComponentInstance } from 'vue';
 import { h } from 'vue';
 import { Circle, KmlLayer, MapLayer, Marker } from '../src/components';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
+import { useMapPromise } from '../src/composables';
 import { $mapPromise } from '../src/keys';
 import { googleMock, mapValues, valueMocks } from './mocks/global.mock';
 import {
@@ -31,7 +31,6 @@ describe('MapLayer component', () => {
     vi.spyOn(composables, 'usePluginOptions').mockReturnValue({
       load: { key: 'abc', mapId: 'test' },
     });
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -115,7 +114,7 @@ describe('MapLayer component', () => {
     expect(boundsChangedEmitted?.[0]).toEqual([valueMocks.bounds]);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const props = { center: { lat: 1, lng: 1 } };
     vi.stubGlobal('window', { __gmc__: undefined });
@@ -126,15 +125,17 @@ describe('MapLayer component', () => {
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).mapPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith($mapPromise);
+    expect(useMapPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = { center: { lat: 1, lng: 1 }, mapKey: 'myMap' };
     vi.stubGlobal('window', { __gmc__: undefined });
@@ -145,12 +146,14 @@ describe('MapLayer component', () => {
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).mapPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(props.mapKey);
+    expect(useMapPromise(props.mapKey)).not.toBe(promise);
   });
 
   it('should call setCenter on the map instance when the center prop changes', async () => {
@@ -174,17 +177,23 @@ describe('MapLayer component', () => {
   });
 
   describe('map key resolution', () => {
-    const unmountAndGetKey = async (props: Record<string, unknown>) => {
+    const unmountAndGetPromise = async (props: Record<string, unknown>) => {
       vi.stubGlobal('window', { __gmc__: undefined });
       const wrapper = mount(MapLayer, {
         props: { center: { lat: 1, lng: 1 }, ...props },
         slots: { visible: h('div') },
       });
       await flushPromises();
+      const promise = (
+        wrapper.getCurrentComponent().exposed as Record<
+          string,
+          Promise<unknown>
+        >
+      ).mapPromise;
       wrapper.unmount();
       await flushPromises();
 
-      return vi.mocked(useDestroyPromisesOnUnmounted).mock.calls[0]?.[0];
+      return promise;
     };
 
     it.each([
@@ -214,13 +223,19 @@ describe('MapLayer component', () => {
         { mapKey: '' },
         $mapPromise,
       ],
-    ])('should use %s as the destroy key', async (_name, props, expected) => {
-      // when
-      const key = await unmountAndGetKey(props);
+    ])(
+      'should release %s when it is unmounted',
+      async (_name, props, expected) => {
+        // when
+        const promise = await unmountAndGetPromise(props);
 
-      // then
-      expect(key).toBe(expected);
-    });
+        // then
+        expect(
+          composables.useComponentPromiseFactory(expected).promise,
+        ).not.toBe(promise);
+        composables.useDestroyPromisesOnUnmounted(expected);
+      },
+    );
   });
 });
 

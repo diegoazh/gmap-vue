@@ -4,8 +4,7 @@ import type { ComponentInstance } from 'vue';
 import { nextTick } from 'vue';
 import { StreetViewPanorama } from '../src/components';
 import * as composables from '../src/composables';
-import { useDestroyPromisesOnUnmounted } from '../src/composables';
-import { $streetViewPanoramaPromise } from '../src/keys';
+import { useStreetViewPanoramaPromise } from '../src/composables';
 import {
   googleMock,
   type MockComponentConstructorWithHTML,
@@ -31,7 +30,6 @@ describe('StreetViewPanorama component', () => {
           },
         }) as unknown as ComponentInstance<unknown>,
     );
-    vi.spyOn(composables, 'useDestroyPromisesOnUnmounted');
   });
 
   afterEach(() => {
@@ -91,23 +89,23 @@ describe('StreetViewPanorama component', () => {
     wrapper.unmount();
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the default key when the component is unmounted', async () => {
+  it('should release the default key when the component is unmounted', async () => {
     // given
     const wrapper = mount(StreetViewPanorama, { attachTo: document.body });
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).streetViewPanoramaPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      $streetViewPanoramaPromise,
-    );
+    expect(useStreetViewPanoramaPromise()).not.toBe(promise);
   });
 
-  it('should call useDestroyPromisesOnUnmounted with the custom key when the component is unmounted', async () => {
+  it('should release the custom key when the component is unmounted', async () => {
     // given
     const props = { streetViewKey: 'myStreetViewKey' };
     const wrapper = mount(StreetViewPanorama, {
@@ -117,14 +115,14 @@ describe('StreetViewPanorama component', () => {
 
     // when
     await flushPromises();
+    const promise = (
+      wrapper.getCurrentComponent().exposed as Record<string, Promise<unknown>>
+    ).streetViewPanoramaPromise;
     wrapper.unmount();
     await flushPromises();
 
     // then
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledOnce();
-    expect(useDestroyPromisesOnUnmounted).toHaveBeenCalledWith(
-      props.streetViewKey,
-    );
+    expect(useStreetViewPanoramaPromise(props.streetViewKey)).not.toBe(promise);
   });
 
   it('should call setPosition on the panorama instance when the position prop changes', async () => {

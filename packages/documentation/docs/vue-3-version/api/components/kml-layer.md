@@ -146,7 +146,7 @@ import { useKmlPromise } from '@gmap-vue/v3/composables';
 const kmlLayerPromise = useKmlPromise('campus-kml');
 ```
 
-For one KML layer, the key is optional and defaults to the shared `$kmlLayerPromise` key. Use a unique `kmlKey` for every simultaneously mounted KML layer when you need direct instance access.
+For one KML layer, the key is optional and defaults to the shared `$kmlLayerPromise` key. Without a key, `useKmlPromise()` returns the first KML layer that is mounted at that moment, and every KML layer acts on its own Google Maps object. Use a unique `kmlKey` for every simultaneously mounted KML layer when you need direct instance access.
 
 ## Related APIs
 
