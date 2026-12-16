@@ -173,10 +173,18 @@ const pathEventListeners: [
   google.maps.MapsEventListener,
 ][] = [];
 
+// set at unmount: the paths can be arrays of the user that outlive this shape
+// `as boolean`: without it TypeScript narrows the flag to `false` in the watcher
+let unmounted = false as boolean;
+
 watch(
   () => props.path,
   async (newValue, oldValue) => {
     const polylineShape = await promise.catch(() => null);
+
+    if (unmounted) {
+      return;
+    }
 
     if (polylineShape === null) {
       // the setup failed and was already reported when the promise rejected
@@ -236,6 +244,9 @@ watch(
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
+  unmounted = true;
+  clearEvents(pathEventListeners);
+
   (await promise.catch(() => undefined))?.setMap(null);
 });
 

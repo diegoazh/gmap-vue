@@ -44,3 +44,60 @@ describe('MapLayer component', () => {
     });
   });
 });
+
+/**
+ * A map with a key that is removed and added again uses the Google map of the
+ * removed one. The spec makes no search, so it makes no Places request that is
+ * billed.
+ */
+describe('MapLayer component that is removed and added again with the same key', () => {
+  interface IReusedMap {
+    getZoom: () => number;
+  }
+  const reuseOf = (win: Window) =>
+    (
+      win as Window & {
+        __mapReuse__?: { map: () => Promise<IReusedMap | undefined> };
+      }
+    ).__mapReuse__;
+
+  it('still emits its events and follows its zoom prop', () => {
+    cy.visit('/');
+    cy.get('button[name=map-reuse]').click();
+    cy.contains('h2', 'Test E2E: Map reuse');
+    cy.get('.gm-style').should('be.visible');
+    cy.window()
+      .then((win) => cy.wrap(reuseOf(win)?.map()))
+      .as('firstMap');
+
+    // remove the map and add it again with the same key
+    cy.get('#toggle-map').click();
+    cy.get('.gm-style').should('not.exist');
+    cy.get('#toggle-map').click();
+    cy.get('.gm-style').should('be.visible');
+
+    cy.window()
+      .then((win) => cy.wrap(reuseOf(win)?.map()))
+      .as('secondMap');
+    // the second component uses the Google map of the first one
+    cy.get('@firstMap').then((first) => {
+      cy.get('@secondMap').should('equal', first);
+    });
+
+    // the zoom prop moves the map and the map emits `zoom_changed`
+    cy.get('#zoom-events')
+      .invoke('text')
+      .then((text) => {
+        const eventsBefore = Number(text);
+
+        cy.get('#zoom-in').click();
+        cy.get('#zoom-prop').should('have.text', '5');
+        cy.get('@secondMap').should((map) => {
+          expect((map as unknown as IReusedMap).getZoom()).to.equal(5);
+        });
+        cy.get('#zoom-events').should((element) => {
+          expect(Number(element.text())).to.be.greaterThan(eventsBefore);
+        });
+      });
+  });
+});

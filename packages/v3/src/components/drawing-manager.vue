@@ -20,6 +20,7 @@ import {
   usePluginOptions,
 } from '@/composables';
 import { rejectComponentPromise } from '@/composables/component-failure';
+import { useListenerDisposer } from '@/composables/listener-disposer';
 import type { IDrawingManagerVueComponentProps } from '@/interfaces';
 import type {
   ILegacyDrawingControlOptions,
@@ -135,6 +136,7 @@ const drawingLibraryUnavailableMessage =
   'Use editable Maps shapes, the Data layer/GeoJSON, or a third-party drawing library such as Terra Draw instead.';
 let map: google.maps.Map | undefined;
 let selectedShape: ILegacyOverlayCompleteEvent | undefined;
+const disposer = useListenerDisposer();
 
 const createDrawingLibraryUnavailableError = (cause?: unknown) => {
   const error = new Error(drawingLibraryUnavailableMessage);
@@ -232,7 +234,7 @@ mapPromise
     );
 
     // TODO: check this event if it is needed or is the expected or best behaviour for all common cases
-    mapInstance.addListener('click', clearSelection);
+    disposer.track(mapInstance.addListener('click', clearSelection));
 
     if (props.shapes?.length) {
       drawAll();
@@ -245,6 +247,8 @@ mapPromise
     drawingPromiseDeferred.resolve(drawingManager);
   })
   .catch((error: unknown) => {
+    // no listener stays on the map, which outlives this component
+    disposer.dispose();
     const drawingError =
       error instanceof Error
         ? error
@@ -296,9 +300,11 @@ const drawAll = () => {
     }
 
     shape.overlay.setMap(map);
-    google.maps.event.addListener(shape.overlay, 'click', () => {
-      setSelection(shape);
-    });
+    disposer.track(
+      google.maps.event.addListener(shape.overlay, 'click', () => {
+        setSelection(shape);
+      }),
+    );
   });
 };
 
@@ -331,12 +337,16 @@ const addShape = async (shape: ILegacyOverlayCompleteEvent) => {
     shape,
   ]);
 
-  google.maps.event.addListener(shape.overlay, 'click', () => {
-    setSelection(shape);
-  });
-  google.maps.event.addListener(shape.overlay, 'rightclick', () => {
-    deleteSelection();
-  });
+  disposer.track(
+    google.maps.event.addListener(shape.overlay, 'click', () => {
+      setSelection(shape);
+    }),
+  );
+  disposer.track(
+    google.maps.event.addListener(shape.overlay, 'rightclick', () => {
+      deleteSelection();
+    }),
+  );
 
   setSelection(shape);
 };
@@ -516,6 +526,9 @@ watch(
  * HOOKS
  ******************************************************************************/
 onUnmounted(async () => {
+  // the map and the shapes of the user outlive this component
+  disposer.dispose();
+
   const drawingManager = await promise.catch(() => undefined);
   drawingManager?.setMap(null);
 });
