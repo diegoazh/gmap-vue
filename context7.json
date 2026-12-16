@@ -17,7 +17,6 @@
     "packages/**/.pack",
     "packages/documentation/build",
     "packages/documentation/.docusaurus",
-    "packages/old-documentation",
     "packages/v3/src",
     "packages/v3/tests",
     "packages/v3/cypress",

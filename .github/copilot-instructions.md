@@ -195,8 +195,7 @@ chore(root): update pnpm to 11.7.0
 ├── packages/                   # Monorepo packages
 │   ├── v2/                    # Vue 2 plugin (@gmap-vue/v2)
 │   ├── v3/                    # Vue 3 plugin (@gmap-vue/v3) - PRIMARY
-│   ├── documentation/         # Docusaurus site
-│   └── old-documentation/     # Archived docs (deprecated)
+│   └── documentation/         # Docusaurus site
 ├── .editorconfig              # 2-space indent, LF line endings
 ├── .lintstagedrc.yml          # Pre-commit linting config
 ├── .node-version              # Node version: 24

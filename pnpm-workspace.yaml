@@ -13,12 +13,9 @@ minimumReleaseAge: 1440
 # are not required for build, test, or docs validation.
 ignoredBuiltDependencies:
   - core-js
-  - core-js-pure
   - cypress
   - fsevents
   - highlight.js
-  - snyk
-  - vuepress
 
 # esbuild is the only currently audited dependency allowed to run build scripts.
 onlyBuiltDependencies:
@@ -28,13 +25,10 @@ strictDepBuilds: true
 
 allowBuilds:
   core-js: false
-  core-js-pure: false
   cypress: false
   esbuild: true
   fsevents: false
   highlight.js: false
-  snyk: false
-  vuepress: false
 # Pin the newest browserslist transitive to the latest version that satisfies
 # the minimum-release-age policy while dependency CI catches up.
 overrides:
